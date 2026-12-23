@@ -14,5 +14,6 @@ eRefinery::eRefinery(GameBoard& board, const eCityId cid) :
                              eHasResourceObject::sCreate(eHasResourceObjectType::orichalc),
                              2, 2, 16, eResourceType::orichalc, cid) {
     GameTextures::loadRefinery();
+    setMaxResource(5);
     setRawCountCollect(4);
 }

@@ -14,6 +14,7 @@ eUrchinQuay::eUrchinQuay(GameBoard& board,
                                  2, 2, 10, eResourceType::urchin, cid),
     mO(o) {
     GameTextures::loadUrchinQuay();
+    setMaxResource(5);
 }
 
 eUrchinQuay::~eUrchinQuay() {

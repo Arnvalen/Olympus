@@ -14,5 +14,6 @@ eFoundry::eFoundry(GameBoard& board, const eCityId cid) :
                              eHasResourceObject::sCreate(eHasResourceObjectType::copper),
                              2, 2, 15, eResourceType::bronze, cid) {
     GameTextures::loadFoundry();
+    setMaxResource(5);
     setRawCountCollect(4);
 }

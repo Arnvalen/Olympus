@@ -1,7 +1,6 @@
 #include "wolf.h"
 
 #include "actions/ewolfaction.h"
-#include "numbers.h"
 #include "engine/etile.h"
 #include "textures/game-textures.h"
 
@@ -40,7 +39,7 @@ bool Wolf::takeDamage(const double a, eCharacter* const attacker) {
     }
     if(targets.empty()) targets.push_back(attacker);
 
-    const int range = Numbers::sWolfHuntDistance;
+    constexpr int range = 15; // the pack that comes to help
     int wolfIndex = 0;
     for(int x = -range; x <= range; x++) {
         for(int y = -range; y <= range; y++) {

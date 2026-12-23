@@ -20,23 +20,54 @@ eWolfAction::eWolfAction(eCharacter *const c, const int spawnerX, const int spaw
 
 eWolfAction::eWolfAction(eCharacter *const c) : eWolfAction(c, 0, 0) {}
 
+// Paths may wind around obstacles within the area a wolf looks at.
+static constexpr int sPathPerDistance = 4;
+static constexpr int sRetaliationDistance = 30;
+
+static bool isPrey(const eCharacterType t)
+{
+    return t == eCharacterType::sheep ||
+           t == eCharacterType::goat ||
+           t == eCharacterType::cattle1 ||
+           t == eCharacterType::cattle2 ||
+           t == eCharacterType::cattle3;
+}
+
+static bool scaresWolves(const eCharacterType t)
+{
+    return t == eCharacterType::shepherd ||
+           t == eCharacterType::goatherd ||
+           t == eCharacterType::bull;
+}
+
 bool killedPrey(eTile *const tile)
 {
     const auto cs = tile->characters();
     for (const auto &c : cs)
     {
-        const auto t = c->type();
-        if (t == eCharacterType::sheep ||
-            t == eCharacterType::goat ||
-            t == eCharacterType::cattle1 ||
-            t == eCharacterType::cattle2 ||
-            t == eCharacterType::cattle3)
-        {
-            if (c->dead())
-                return true;
-        }
+        if (isPrey(c->type()) && c->dead()) return true;
     }
     return false;
+}
+
+eWolfAction::eSight eWolfAction::lookAround() const
+{
+    const auto ct = character()->tile();
+    if (!ct) return eSight::nothing;
+    bool prey = false;
+    const int range = Numbers::sWolfHuntDistance;
+    for (int x = -range; x <= range; x++) {
+        for (int y = -range; y <= range; y++) {
+            const auto t = ct->tileRel<eTile>(x, y);
+            if (!t) continue;
+            for (const auto &c : t->characters()) {
+                if (c->dead()) continue;
+                if (scaresWolves(c->type())) return eSight::danger;
+                prey = prey || isPrey(c->type());
+            }
+        }
+    }
+    return prey ? eSight::prey : eSight::nothing;
 }
 
 void eWolfAction::increment(const int by)
@@ -88,9 +119,11 @@ bool eWolfAction::decide()
     }
     if (mHunting)
     {
-        findPrey();
+        if (lookAround() == eSight::prey) findPrey();
+        else goBack();
         return true;
     }
+    mStage = eWolfActionStage::idle;
     const auto c = character();
     if (auto* wall = sAdjacentWall(c->tile())) {
         attackWall(wall);
@@ -102,9 +135,15 @@ bool eWolfAction::decide()
     const bool hunt = (Rand::rand() % wait) == 0;
     if (hunt)
     {
-        mHunting = true;
-        findPrey();
-        return true;
+        const auto sight = lookAround();
+        if (sight == eSight::prey) {
+            findPrey();
+            return true;
+        }
+        if (sight == eSight::danger) {
+            goBack();
+            return true;
+        }
     }
     return AnimalAction::decide();
 }
@@ -123,7 +162,7 @@ void eWolfAction::resumeFromSavedState()
     if(state() != eCharacterActionState::running) return;
     switch(mStage) {
     case eWolfActionStage::idle:
-        eComplexAction::resumeFromSavedState();
+        AnimalAction::resumeFromSavedState();
         break;
     case eWolfActionStage::hunting:
         findPrey();
@@ -169,14 +208,7 @@ void eWolfAction::goBack()
                       {
         if(!cptr) return;
         c->setActionType(eCharacterActionType::walk); });
-    const auto findFailFunc = [cptr, c]()
-    {
-        if (!cptr)
-            return;
-        c->kill();
-    };
-    a->setFindFailAction(findFailFunc);
-    a->setMaxFindDistance(2 * Numbers::sWolfHuntDistance);
+    // With no way home the wolf stays where it is: decide() lets it roam.
     a->start(tile);
     setCurrentAction(a);
 }
@@ -190,16 +222,20 @@ void eWolfAction::findPrey()
     const stdptr<eCharacter> cptr(c);
     const stdptr<eWolfAction> wolfActionRef(this);
 
-    const auto hha = [](eTileBase *const tile)
+    const auto wolfTile = c->tile();
+    if (!wolfTile)
     {
+        goBack();
+        return;
+    }
+    const int wx = wolfTile->x();
+    const int wy = wolfTile->y();
+    const int range = Numbers::sWolfHuntDistance;
+    const auto hha = [wx, wy, range](eTileBase *const tile)
+    {
+        if (abs(tile->x() - wx) > range || abs(tile->y() - wy) > range) return false;
         return tile->hasCharacter([](const eCharacterBase &c)
-                                  {
-            const auto type = c.type();
-            return type == eCharacterType::sheep ||
-                   type == eCharacterType::goat ||
-                   type == eCharacterType::cattle1 ||
-                   type == eCharacterType::cattle2 ||
-                   type == eCharacterType::cattle3; });
+                                  { return isPrey(c.type()); });
     };
 
     const auto a = e::make_shared<eMoveToAction>(c);
@@ -228,7 +264,7 @@ void eWolfAction::findPrey()
         const auto pf = std::make_shared<ePathFinder>(wallWalkable, hha);
         const auto &board = this->board();
         const SDL_Rect r{0, 0, board.width(), board.height()};
-        if (!pf->findPath(r, ct, Numbers::sWolfHuntDistance, false, 1, 1)) {
+        if (!pf->findPath(r, ct, sPathPerDistance * Numbers::sWolfHuntDistance, false, 1, 1)) {
             goBack();
             return;
         }
@@ -243,7 +279,7 @@ void eWolfAction::findPrey()
         else goBack();
     };
     a->setFindFailAction(findFailFunc);
-    a->setMaxFindDistance(Numbers::sWolfHuntDistance);
+    a->setMaxFindDistance(sPathPerDistance * Numbers::sWolfHuntDistance);
     a->start(hha);
     setCurrentAction(a);
 }
@@ -313,7 +349,7 @@ void eWolfAction::moveToRetaliationTarget()
         if(!actionPtr) return;
         actionPtr->goBack();
     });
-    a->setMaxFindDistance(Numbers::sWolfHuntDistance * 2);
+    a->setMaxFindDistance(sRetaliationDistance);
     a->start(final);
     setCurrentAction(a);
 }

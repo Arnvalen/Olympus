@@ -14,5 +14,6 @@ eTimberMill::eTimberMill(GameBoard& board, const eCityId cid) :
                              eHasResourceObject::sCreate(eHasResourceObjectType::forest),
                              2, 2, 12, eResourceType::wood, cid) {
     GameTextures::loadTimberMill();
+    setMaxResource(5);
     setRawCountCollect(4);
 }

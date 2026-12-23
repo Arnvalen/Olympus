@@ -8,6 +8,7 @@
 #include "buildings/elite-housing.h"
 #include "characters/actions/character-action.h"
 #include "characters/actions/ehuntaction.h"
+#include "characters/actions/ewaitaction.h"
 #include "characters/echaracter.h"
 #include "characters/gods/god-type.h"
 #include "characters/monsters/emonstertype.h"
@@ -383,6 +384,73 @@ bool startTrade(GameWidget* const gw, GameBoard& board) {
     return tradersOut(board) > 0;
 }
 
+// OLYMPUS_DEV_WOLF=1: a sheep that stands still near a pack, alone, watched by
+// a shepherd, then out of sight. Only the first one should be eaten.
+bool wolfTest(GameWidget* const gw, GameBoard& board) {
+    const auto wolves = [&]() {
+        std::vector<eCharacter*> r;
+        for(const auto c : board.characters())
+            if(c && !c->dead() && c->tile() && c->type() == eCharacterType::wolf) r.push_back(c);
+        return r;
+    };
+    const auto distance = [&](eTile* const t) {
+        int best = INT_MAX;
+        for(const auto w : wolves())
+            best = std::min(best, std::max(std::abs(w->tile()->x() - t->x()), std::abs(w->tile()->y() - t->y())));
+        return best;
+    };
+    const size_t pack = wolves().size();
+    if(pack == 0) { printf("WOLF no wolves on this map\n"); return false; }
+    struct Case { const char* fName; int fDistance; bool fShepherd; bool fEaten; };
+    bool ok = true;
+    for(const auto& k : {Case{"alone at 4 tiles", 4, false, true},
+                         Case{"with a shepherd at 4 tiles", 4, true, false},
+                         Case{"alone at 14 tiles", 14, false, false}}) {
+        eTile* place = nullptr;
+        eTile* beside = nullptr;
+        const auto walkable = WalkableObject::sCreateDefault();
+        board.iterateOverAllTiles([&](eTile* const t) {
+            if(place || distance(t) != k.fDistance || !walkable->walkable(t)) return;
+            const auto n = board.tile(t->x() + 1, t->y());
+            if(!n || !walkable->walkable(n)) return;
+            place = t;
+            beside = n;
+        });
+        if(!place) { printf("WOLF %s: no room\n", k.fName); ok = false; continue; }
+        const auto cid = place->cityId();
+        const auto put = [&](const eCharacterType type, eTile* const t) {
+            const auto c = eCharacter::sCreate(type, board);
+            c->setBothCityIds(cid);
+            c->changeTile(t);
+            c->setAction(e::make_shared<eWaitAction>(c.get())); // stands still
+            return stdptr<eCharacter>(c.get());
+        };
+        const auto sheep = put(eCharacterType::sheep, place);
+        stdptr<eCharacter> shepherd;
+        if(k.fShepherd) shepherd = put(eCharacterType::shepherd, beside);
+        int day = -1;
+        int closest = INT_MAX;
+        for(int i = 0; i < 100*656/41 && day < 0; i++) {
+            gw->simulateForDev(41);
+            std::this_thread::sleep_for(std::chrono::microseconds(500));
+            closest = std::min(closest, distance(place));
+            if(!sheep || sheep->dead()) day = i*41/656;
+        }
+        const size_t left = wolves().size();
+        printf("WOLF sheep %s: %s, closest wolf %d, %zu wolves of %zu%s\n", k.fName,
+               day < 0 ? "alive after 100 days" : ("eaten on day " + std::to_string(day)).c_str(),
+               closest, left, pack, (day >= 0) == k.fEaten ? "" : "  UNEXPECTED");
+        ok = ok && (day >= 0) == k.fEaten && left >= pack;
+        if(sheep) sheep->kill();
+        if(shepherd) shepherd->kill();
+        for(int i = 0; i < 20*656/41; i++) { // the pack goes home
+            gw->simulateForDev(41);
+            std::this_thread::sleep_for(std::chrono::microseconds(500));
+        }
+    }
+    return ok;
+}
+
 // OLYMPUS_DEV_VILLA=1: what a villa of each level adds to its surroundings.
 bool villaTest(GameWidget* const gw, GameBoard& board) {
     const auto cid = playerCity(board);
@@ -488,6 +556,10 @@ bool step(MainWindow& window, SoakState& s) {
         printf("episode %d: %s\n", s.fEpisode, summary(board).c_str());
         if(std::getenv("OLYMPUS_DEV_HUNT")) {
             finish(window, huntTest(gw, board) ? "OK" : "FAILED to hunt");
+            return false;
+        }
+        if(std::getenv("OLYMPUS_DEV_WOLF")) {
+            finish(window, wolfTest(gw, board) ? "OK" : "FAILED the wolf test");
             return false;
         }
         if(std::getenv("OLYMPUS_DEV_VILLA")) {

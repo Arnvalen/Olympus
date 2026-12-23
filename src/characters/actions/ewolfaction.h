@@ -23,6 +23,9 @@ protected:
     void resumeFromSavedState() override;
 
 private:
+    enum class eSight { nothing, prey, danger };
+    eSight lookAround() const;
+
     void goBack();
     void attackWall(eBuilding *wall);
     void moveToRetaliationTarget();

@@ -353,8 +353,8 @@ void Numbers::sLoad(const std::string& path) {
     loadI("deer_spawn_period_i", sDeerSpawnPeriod, 8860, 1, 100000);
     loadI("wolf_max_count_i", sWolfMaxCount, 7, 2, 100);
     loadI("wolf_spawn_period_i", sWolfSpawnPeriod, 8860, 1, 100000);
-    loadI("wolf_hunt_wait_i", sWolfHuntWait, 20, 1, 1000);
-    loadI("wolf_hunt_distance_i", sWolfHuntDistance, 15, 1, 1000);
+    loadI("wolf_hunt_wait_i", sWolfHuntWait, 4, 1, 1000);
+    loadI("wolf_hunt_distance_i", sWolfHuntDistance, 7, 1, 1000);
 
     loadI("olive_press_processing_period_i", sOlivePressProcessingPeriod, 21000, 1, 1000000);
     loadI("winery_processing_period_i", sWineryProcessingPeriod, 21000, 1, 1000000);

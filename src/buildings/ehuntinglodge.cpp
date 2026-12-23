@@ -14,6 +14,7 @@ eHuntingLodge::eHuntingLodge(GameBoard& board,
     eResourceCollectBuildingBase(board, eBuildingType::huntingLodge,
                           2, 2, 8, eResourceType::meat, cid) {
     GameTextures::loadHuntingLodge();
+    setMaxResource(sMaxStock);
 }
 
 eHuntingLodge::~eHuntingLodge() {
