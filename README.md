@@ -5,6 +5,9 @@ open-source implementation of Zeus: Master of Olympus and the Poseidon
 expansion. We thank the eZeus developers for their excellent work on the engine,
 which forms the foundation of this project.
 
+The `hd-remaster` branch adds 2x sprites, French texts, combat fixes and enemy warships:
+see [remaster/README.md](remaster/README.md) (in French). No game files are included.
+
 Keywords: Zeus Poseidon open source remake, Zeus: Master of Olympus open source,
 Poseidon expansion remake, city builder.
 
