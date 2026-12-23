@@ -295,10 +295,10 @@ int eResourceTypeHelpers::defaultPrice(const eResourceType type) {
         return 45;
     case eResourceType::carrots:
     case eResourceType::onions:
+    case eResourceType::oranges:
+        return 40;
     case eResourceType::wheat:
         return 30;
-    case eResourceType::oranges:
-        return 45;
 
     case eResourceType::grapes:
         return 42;

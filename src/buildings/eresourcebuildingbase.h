@@ -33,10 +33,11 @@ public:
     int maxResource() const { return mMaxResource; }
 
 protected:
+    void setMaxResource(const int m) { mMaxResource = m; }
     void serializeFields(SaveArchive& ar) override;
 
 private:
-    const int mMaxResource = 8;
+    int mMaxResource = 8;
 
     const eResourceType mResType;
 

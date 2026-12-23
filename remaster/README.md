@@ -108,8 +108,18 @@ Les packs déjà faits sont ignorés ; `--only Zeus_Terrain` en refait un seul.
   `Model/Zeus_Model_*.txt` ; employés des sanctuaires et de l'atelier de sculpture ; longueur des patrouilles par
   métier (`ePatrolBuildingBase::sMaxDistance`) ; attrait de l'abattoir et des arbres fruitiers ; durée de
   fabrication de l'huile et du vin.
-- Maisons : l'eau s'épuise quand la fontaine ne passe plus, la culture ne baisse plus deux fois trop vite.
-- Vérification : `OLYMPUS_DEV_HUNT=n` avec `--dev-soak` (pavillon à n cases du gibier), `OLYMPUS_DEV_WATCH=années` avec
+- Maisons : l'eau s'épuise quand la fontaine ne passe plus ; la culture s'épuise en six mois environ sans visite.
+- Impôts et travail : une maison vue par un percepteur paie chaque mois pendant 50 jours ; la part de travailleurs
+  dépend de la difficulté, du salaire et de la santé, et les villas n'en fournissent pas.
+- Commerce : une à trois caravanes ou navires à la fois selon les quotas, 8 chargements par sens et par caravane,
+  12 par navire ; rien sans la moitié du personnel, plus d'importation à partir de 2000 drachmes de dette.
+- Villas : elles embellissent leur quartier selon leur niveau (`Model/Zeus_Model_*.txt`) et déclinent si plus
+  personne ne les dessert.
+- Cueilleurs et bergers cherchent sur toute la carte ; stocks des ateliers, bergeries et laiteries, prix par
+  défaut et rythme de retour des loups d'après `Zeus.exe`.
+- Vérification : `OLYMPUS_DEV_HUNT=n` avec `--dev-soak` (pavillon à n cases du gibier), `OLYMPUS_DEV_TRADE=1` (un an de commerce avec chaque
+  partenaire) ou `=2` (sauvegarde avec des marchands en route), `OLYMPUS_DEV_VILLA=1` (attrait des villas),
+  `OLYMPUS_DEV_WATCH=années` avec
   `--dev-load-recent` (état d'une partie), `OLYMPUS_DEV_POINTS=1` (points de gibier d'une carte).
 - Transports ennemis : leur propre image et leurs valeurs d'origine (100 points de vie en général, sans arme).
 - Tracés de debug des invasions masqués, sauf avec `OLYMPUS_DEBUG_INVASIONS`.

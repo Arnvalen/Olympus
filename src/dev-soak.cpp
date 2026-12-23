@@ -3,6 +3,9 @@
 #include "buildings/ebuilding.h"
 #include "buildings/ehuntinglodge.h"
 #include "buildings/small-house.h"
+#include "buildings/trade-post.h"
+#include "buildings/epier.h"
+#include "buildings/elite-housing.h"
 #include "characters/actions/character-action.h"
 #include "characters/actions/ehuntaction.h"
 #include "characters/echaracter.h"
@@ -214,6 +217,222 @@ bool huntTest(GameWidget* const gw, GameBoard& board) {
     return total > 0;
 }
 
+TradePost* buildPier(GameWidget* const gw, GameBoard& board, WorldCity& city, const eCityId cid) {
+    std::vector<eTile*> tiles;
+    board.iterateOverAllTiles([&](eTile* const t) { if(t->cityId() == cid) tiles.push_back(t); });
+    const auto pid = board.personPlayer();
+    for(const auto t : tiles) {
+        const int x = t->x(), y = t->y();
+        eDiagonalOrientation o;
+        if(!gw->canBuildPierForDev(x, y, o, cid, pid)) continue;
+        const auto b = e::make_shared<ePier>(board, o, cid);
+        b->setCenterTile(t);
+        b->setTileRect({x, y - 1, 2, 2});
+        for(int px = x; px < x + 2; px++) for(int py = y - 1; py < y + 1; py++) {
+            const auto pt = board.tile(px, py);
+            if(!pt) continue;
+            pt->setUnderBuilding(b);
+            b->addUnderBuilding(pt);
+        }
+        const int dx = o == eDiagonalOrientation::bottomRight ? -3 : o == eDiagonalOrientation::topLeft ? 3 : 0;
+        const int dy = o == eDiagonalOrientation::topRight ? 3 : o == eDiagonalOrientation::bottomLeft ? -3 : 0;
+        const auto tp = e::make_shared<TradePost>(board, city, cid, eTradePostType::pier);
+        tp->setOrientation(o);
+        tp->setUnpackBuilding(b.get());
+        board.build(x + dx, y + dy, 4, 4, cid, pid, false, [&]() { return tp; });
+        b->setTradePost(tp.get());
+        return tp.get();
+    }
+    return nullptr;
+}
+
+int tradersOut(GameBoard& board) {
+    int n = 0;
+    for(const auto c : board.characters())
+        n += c && (c->type() == eCharacterType::trader || c->type() == eCharacterType::tradeBoat) && !c->dead();
+    return n;
+}
+
+// Staffs and stocks every post for some days; returns the loads traded.
+int keepTrading(GameWidget* const gw, GameBoard& board, const int days) {
+    const auto used = [&]() {
+        int r = 0;
+        for(const auto& c : board.world().cities()) {
+            if(!c) continue;
+            for(const auto& b : c->buys()) r += b.used(board.personPlayer());
+            for(const auto& b : c->sells()) r += b.used(board.personPlayer());
+        }
+        return r;
+    };
+    const int start = used();
+    for(int d = 0; d < days; d++) {
+        for(int i = 0; i < 16; i++) {
+            for(const auto b : board.buildings()) {
+                const auto p = dynamic_cast<TradePost*>(b);
+                if(!p) continue;
+                p->setMaxEmployees(24);
+                p->setEmployed(24);
+                if(i) continue;
+                p->provide(eProvide::maintanance, 100);
+                for(const auto& r : p->city().sells()) p->take(r.fType, 32);
+                for(const auto& r : p->city().buys()) if(p->count(r.fType) < 8) p->addNotAccept(r.fType, 4);
+            }
+            gw->simulateForDev(41);
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(3));
+    }
+    return used() - start;
+}
+
+// OLYMPUS_DEV_TRADE=1: a staffed trade post with every partner of the map in
+// turn, watched for a year; its exports are kept in stock, its imports sold off.
+bool tradeTest(GameWidget* const gw, GameBoard& board) {
+    const auto cid = playerCity(board);
+    const auto entry = board.entryPoint(cid);
+    if(!entry) { printf("TRADE no entry point\n"); return false; }
+    std::vector<std::pair<int, eTile*>> spots;
+    board.iterateOverAllTiles([&](eTile* const t) {
+        if(t->cityId() != cid) return;
+        const int d = std::abs(entry->x() - t->x()) + std::abs(entry->y() - t->y());
+        spots.push_back({std::abs(d - 40), t});
+    });
+    std::sort(spots.begin(), spots.end());
+    bool ok = false;
+    for(const auto& city : board.world().cities()) {
+        if(!city || city->isOnBoard() || !city->trades() || false) continue;
+        const bool sea = city->waterTrade(cid);
+        if(city->buys().empty() && city->sells().empty()) continue;
+        stdptr<TradePost> post;
+        if(sea) post = buildPier(gw, board, *city, cid);
+        else for(const auto& [d, t] : spots) {
+            const bool r = board.build(t->x(), t->y(), 4, 4, cid, board.personPlayer(), false,
+                                       [&]() { return e::make_shared<TradePost>(board, *city, cid); });
+            if(!r) continue;
+            post = static_cast<TradePost*>(t->underBuilding());
+            break;
+        }
+        if(!post) { printf("TRADE %s: no room%s\n", city->name().c_str(), sea ? " for a pier" : ""); continue; }
+        eResourceType imports = eResourceType::none, exports = eResourceType::none;
+        int quota = 0;
+        for(const auto& b : city->buys()) { exports = exports | b.fType; quota += b.fMax; }
+        for(const auto& b : city->sells()) { imports = imports | b.fType; quota += b.fMax; }
+        post->setOrders(imports, exports);
+        const auto used = [&]() {
+            int r = 0;
+            for(const auto& b : city->buys()) r += b.used(board.personPlayer());
+            for(const auto& b : city->sells()) r += b.used(board.personPlayer());
+            return r;
+        };
+        const int start = used();
+        int most = 0, trips = 0, last = 0, done = start, day = 0, fullDay = -1;
+        const int year = board.date().year();
+        while(post && day < 192 && board.date().year() == year) {
+            for(int i = 0; i < 16 && post; i++) {
+                post->setMaxEmployees(24);
+                post->setEmployed(24); // nobody lives here: the city takes them back
+                gw->simulateForDev(41); // a character moves one tile a step at most
+            }
+            day++;
+            std::this_thread::sleep_for(std::chrono::milliseconds(3));
+            if(!post) break;
+            post->provide(eProvide::maintanance, 100);
+            for(const auto& b : city->sells()) post->take(b.fType, 32);
+            for(const auto& b : city->buys()) if(post->count(b.fType) < 8) post->addNotAccept(b.fType, 4);
+            int now = 0;
+            for(const auto c : board.characters()) now += c && (c->type() == eCharacterType::trader || c->type() == eCharacterType::tradeBoat) && !c->dead();
+            trips += std::max(0, now - last);
+            last = now;
+            most = std::max(most, now);
+            done = std::max(done, used());
+            if(fullDay < 0 && done >= quota) fullDay = day;
+        }
+        printf("TRADE %s %s: %zu bought %zu sold, quota %d, %d loads in %d days (full on day %d), %d caravans, %d at once%s\n",
+               sea ? "SEA" : "LAND", city->name().c_str(), city->buys().size(), city->sells().size(), quota, done - start, day,
+               fullDay, trips, most, post ? "" : ", post DESTROYED");
+        fflush(stdout);
+        ok = ok || done > start;
+        if(post) post->erase();
+        while(board.date().year() == year) gw->simulateForDev(328); // quotas start afresh
+    }
+    return ok;
+}
+
+// A post left with traders under way, for the check of the saved game.
+bool startTrade(GameWidget* const gw, GameBoard& board) {
+    const auto cid = playerCity(board);
+    const auto entry = board.entryPoint(cid);
+    for(const auto& city : board.world().cities()) {
+        if(!entry || !city || city->isOnBoard() || !city->trades()) continue;
+        if(city->buys().empty() && city->sells().empty()) continue;
+        TradePost* post = nullptr;
+        if(city->waterTrade(cid)) post = buildPier(gw, board, *city, cid);
+        else board.iterateOverAllTiles([&](eTile* const t) {
+            if(post || t->cityId() != cid) return;
+            if(std::abs(entry->x() - t->x()) + std::abs(entry->y() - t->y()) < 25) return;
+            if(board.build(t->x(), t->y(), 4, 4, cid, board.personPlayer(), false,
+                           [&]() { return e::make_shared<TradePost>(board, *city, cid); }))
+                post = static_cast<TradePost*>(t->underBuilding());
+        });
+        if(!post) continue;
+        eResourceType imports = eResourceType::none, exports = eResourceType::none;
+        for(const auto& b : city->buys()) exports = exports | b.fType;
+        for(const auto& b : city->sells()) imports = imports | b.fType;
+        post->setOrders(imports, exports);
+    }
+    keepTrading(gw, board, 40);
+    return tradersOut(board) > 0;
+}
+
+// OLYMPUS_DEV_VILLA=1: what a villa of each level adds to its surroundings.
+bool villaTest(GameWidget* const gw, GameBoard& board) {
+    const auto cid = playerCity(board);
+    stdptr<EliteHousing> villa;
+    SDL_Rect r{0, 0, 0, 0};
+    const auto wait = [&]() {
+        for(int i = 0; i < 12; i++) {
+            gw->simulateForDev(41);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+    };
+    const auto line = [&](const char* const name) {
+        printf("VILLA %s:", name);
+        for(int d = 1; d <= 5; d++) {
+            const auto t = board.tile(r.x + r.w - 1 + d, r.y);
+            printf(" %.0f", t ? board.appeal(t->dx(), t->dy()) : -99.);
+        }
+        printf("\n");
+    };
+    board.iterateOverAllTiles([&](eTile* const t) {
+        if(villa || t->cityId() != cid) return;
+        for(int x = -8; x < 14; x++) for(int y = -8; y < 14; y++) {
+            const auto n = board.tile(t->x() + x, t->y() + y);
+            if(!n || n->cityId() != cid || n->underBuilding() || n->hasWater()) return;
+        }
+        if(board.build(t->x(), t->y(), 4, 4, cid, board.personPlayer(), false,
+                       [&]() { return e::make_shared<EliteHousing>(board, cid); })) {
+            villa = static_cast<EliteHousing*>(t->underBuilding());
+            r = villa->tileRect();
+        }
+    });
+    if(!villa) { printf("VILLA no room\n"); return false; }
+    wait(); line("vacant");
+    for(const char* const name : {"residence", "mansion", "manor", "estate"}) {
+        villa->moveIn(4);
+        if(std::string(name) != "residence") villa->levelUp();
+        const int level = villa->level();
+        for(int i = 0; i < 12; i++) {
+            while(villa->level() < level) villa->levelUp(); // nothing is delivered here
+            gw->simulateForDev(41);
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        line(name);
+        while(villa->level() < level) villa->levelUp();
+    }
+    villa->erase();
+    wait(); line("gone");
+    return true;
+}
+
 bool nextEpisode(MainWindow& window) {
     const auto c = window.campaign();
     c->episodeFinished();
@@ -269,6 +488,33 @@ bool step(MainWindow& window, SoakState& s) {
         printf("episode %d: %s\n", s.fEpisode, summary(board).c_str());
         if(std::getenv("OLYMPUS_DEV_HUNT")) {
             finish(window, huntTest(gw, board) ? "OK" : "FAILED to hunt");
+            return false;
+        }
+        if(std::getenv("OLYMPUS_DEV_VILLA")) {
+            finish(window, villaTest(gw, board) ? "OK" : "FAILED to build a villa");
+            return false;
+        }
+        if(const auto mode = std::getenv("OLYMPUS_DEV_TRADE")) {
+            static bool sReloaded = false;
+            if(std::string(mode) != "2") {
+                finish(window, tradeTest(gw, board) ? "OK" : "FAILED to trade");
+                return false;
+            }
+            if(!sReloaded) { // OLYMPUS_DEV_TRADE=2: saved with traders under way
+                sReloaded = true;
+                if(!startTrade(gw, board)) { finish(window, "FAILED to trade"); return false; }
+                s.fBefore = summary(board, true);
+                if(!window.saveGame(savePath)) { finish(window, "FAILED to save"); return false; }
+                s.fCheckLoad = true;
+                s.fReady = false;
+                s.fFrames = 0;
+                if(!window.loadGame(savePath)) { finish(window, "FAILED to load"); return false; }
+                return true;
+            }
+            const int out = tradersOut(board);
+            const int loads = keepTrading(gw, board, 60);
+            printf("TRADE after reload: %d traders then %d, %d loads in 60 days\n", out, tradersOut(board), loads);
+            finish(window, loads > 0 ? "OK" : "FAILED to trade");
             return false;
         }
         if(!s.fOptions.fStamp.empty()) gw->buildStampForDev(s.fOptions.fStamp);

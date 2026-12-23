@@ -11,6 +11,7 @@
 #include "engine/game-board.h"
 #include "rand.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <vector>
 
@@ -259,29 +260,34 @@ eDomesticatedAnimal* ShepherdAction::findAnimal(
     const auto origin = mShed->centerTile();
     const int ox = origin->x();
     const int oy = origin->y();
-    const int dist = Numbers::sShepherdGoatherdMaxDistance;
+    // Any animal nearby will do; further away, the closest one.
+    const int nearby = 40;
+    const int dist = std::min(Numbers::sShepherdGoatherdMaxDistance,
+                              std::max(b.width(), b.height()));
     std::vector<eDomesticatedAnimal*> candidates;
+    eDomesticatedAnimal* closest = nullptr;
+    int closestDist = dist + 1;
     eDomesticatedAnimal* lastCandidate = nullptr;
-    for(int dy = -dist; dy <= dist; dy++) {
-        for(int dx = -dist; dx <= dist; dx++) {
-            const int x = ox + dx;
-            const int y = oy + dy;
-            const auto t = b.tile(x, y);
-            if(!t) continue;
-            const auto cs = t->characters();
-            for(const auto& c : cs) {
-                if(c->type() != mAnimalType || c->busy()) continue;
-                const auto a = static_cast<eDomesticatedAnimal*>(c.get());
-                if(a->canCollect() != wantShearable) continue;
-                if(a == mLastAnimal.get()) {
-                    lastCandidate = a;
-                } else {
-                    candidates.push_back(a);
-                }
-            }
+    const auto cid = mShed->cityId();
+    for(const auto c : b.characters()) {
+        if(!c || c->dead()) continue;
+        if(c->type() != mAnimalType || c->busy()) continue;
+        const auto t = c->tile();
+        if(!t || t->cityId() != cid) continue;
+        const int d = std::max(std::abs(t->x() - ox), std::abs(t->y() - oy));
+        if(d > dist) continue;
+        const auto a = static_cast<eDomesticatedAnimal*>(c);
+        if(a->canCollect() != wantShearable) continue;
+        if(a == mLastAnimal.get()) {
+            lastCandidate = a;
+        } else if(d <= nearby) {
+            candidates.push_back(a);
+        } else if(d < closestDist) {
+            closest = a;
+            closestDist = d;
         }
     }
-    if(candidates.empty()) return lastCandidate;
+    if(candidates.empty()) return lastCandidate ? lastCandidate : closest;
     return candidates[Rand::rand() % candidates.size()];
 }
 

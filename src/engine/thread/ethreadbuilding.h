@@ -8,6 +8,8 @@ public:
     void load(eBuilding* const src);
     eBuildingType type() const { return mType; }
 
+    // The level of an occupied villa, -1 otherwise
+    int villaLevel() const { return mVillaLevel; }
     int houseVacancies() const { return mVacancies; }
 
     bool resourcesAvailable() const { return mResourcesAvailable; }
@@ -36,6 +38,7 @@ private:
     eBuildingType mType{eBuildingType::none};
 
     int mVacancies{0};
+    int mVillaLevel{-1};
 
     bool mResourcesAvailable = false; // for sanctuary buildings
     bool mWorkedOn = false;

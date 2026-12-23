@@ -83,8 +83,10 @@ void addAvenueHeat(Tile* const avenueTile, const Add& add) {
 eHeatMapTask::eHeatMapTask(const eCityId cid,
                            const SDL_Rect& bRect,
                            const eHeatGetter& heatGetter,
-                           const eFunc& finish) :
-    eTask(cid), mHeatGetter(heatGetter), mFinish(finish),
+                           const eFunc& finish,
+                           const eVillaHeatGetter& villaHeatGetter) :
+    eTask(cid), mHeatGetter(heatGetter),
+    mVillaHeatGetter(villaHeatGetter), mFinish(finish),
     mBRect(bRect) {
     setRelevance(eStateRelevance::buildings);
 }
@@ -93,7 +95,8 @@ void eHeatMapTask::sRun(eThreadBoard& board,
                         const eCityId cid,
                         const SDL_Rect& bRect,
                         const eHeatGetter& heatGetter,
-                        eHeatMap& map) {
+                        eHeatMap& map,
+                        const eVillaHeatGetter& villaHeatGetter) {
     map.initialize(bRect.x, bRect.y, bRect.w, bRect.h);
     for(int tx = bRect.x; tx < bRect.x + bRect.w; tx++) {
         for(int ty = bRect.y; ty < bRect.y + bRect.h; ty++) {
@@ -192,7 +195,8 @@ void eHeatMapTask::sRun(eThreadBoard& board,
                 });
                 continue;
             }
-            const auto a = heatGetter(ubt);
+            const bool villa = villaHeatGetter && ubt == eBuildingType::eliteHousing;
+            const auto a = villa ? villaHeatGetter(ub.villaLevel()) : heatGetter(ubt);
             map.addHeat(a, rect);
         }
     }
@@ -207,7 +211,7 @@ void eHeatMapTask::sRun(eThreadBoard& board,
 }
 
 void eHeatMapTask::run(eThreadBoard& board) {
-    sRun(board, cid(), mBRect, mHeatGetter, mMap);
+    sRun(board, cid(), mBRect, mHeatGetter, mMap, mVillaHeatGetter);
 }
 
 void eHeatMapTask::finish() {

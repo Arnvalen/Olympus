@@ -50,6 +50,9 @@ public:
     bool lowArms() const { return !mArms; }
     bool lowHorses() const { return !mHorses; }
 
+    // The level that embellishes the surroundings, -1 when vacant
+    int appealLevel() const { return people() > 0 ? level() : -1; }
+
     void removeArmor();
     void removeHorse();
 
@@ -65,6 +68,7 @@ private:
     void updateLevel();
 
     int mUpdateLevel = 0;
+    int mLastAppealLevel = -1; // the appeal map is made anew after loading
 
     int mWine = 0;
     int mArms = 0;

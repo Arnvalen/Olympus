@@ -33,6 +33,7 @@ public:
     void timeChanged(const int by) override;
 
     int paidTaxes() const { return mPaidTaxes; }
+    bool taxCovered() const { return mTaxCoverage > 0; }
     int paidTaxesLastMonth() const { return mPaidTaxesLastMonth; }
 
     int food() const { return mFood; }
@@ -67,8 +68,14 @@ protected:
     int evict();
     void setPeople(const int p);
 
+    void coverTaxes();
+    // Once a month, every house the collector still covers pays.
+    void payTaxes(const double multiplier);
+
     int mPaidTaxes = 0;
     int mPaidTaxesLastMonth = 0;
+    // Time left before the tax collector has to pass again.
+    int mTaxCoverage = 0;
 
     int mLevel{0};
     int mPeople{0};

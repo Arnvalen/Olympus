@@ -26,7 +26,9 @@ eProcessingBuilding::eProcessingBuilding(
     mTextures(GameTextures::buildings()),
     mBaseTex(baseTex), mOverlays(overlays),
     mOverlayX(overlayX), mOverlayY(overlayY),
-    mRawMaterial(rawMaterial), mRawUse(rawUse),
+    mRawMaterial(rawMaterial),
+    // Original: 400 units of bronze for the sculpture studio, 300 elsewhere.
+    mMaxRaw(std::max(3, rawUse)), mRawUse(rawUse),
     mProcessWaitTime(time) {
     setOverlayEnabledFunc([this]() {
         return enabled() && mRawCount > 0;

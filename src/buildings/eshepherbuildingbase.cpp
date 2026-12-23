@@ -24,7 +24,7 @@ eShepherBuildingBase::eShepherBuildingBase(
     mBaseTex(baseTex), mOverlays(overlays),
     mOverlayX(overlayX), mOverlayY(overlayY),
     mAnimalType(animalType) {
-
+    setMaxResource(5);
 }
 
 eShepherBuildingBase::~eShepherBuildingBase() {

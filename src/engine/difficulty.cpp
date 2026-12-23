@@ -844,109 +844,33 @@ int DifficultyHelpers::taxSentiment(
     }
 }
 
+// Original: share by difficulty, adjusted by wages and by the city's health.
 double DifficultyHelpers::workerFrac(
-    const Difficulty diff, const eWageRate wageRate)
+    const Difficulty diff, const eWageRate wageRate, const int health)
 {
+    int percent = 0;
+    switch (diff)
+    {
+    case Difficulty::beginner: percent = 50; break;
+    case Difficulty::mortal: percent = 45; break;
+    case Difficulty::hero: percent = 40; break;
+    case Difficulty::titan: percent = 37; break;
+    case Difficulty::olympian: percent = 35; break;
+    }
     switch (wageRate)
     {
-    case eWageRate::none:
-    {
-        switch (diff)
-        {
-        case Difficulty::beginner:
-            return 0.42;
-        case Difficulty::mortal:
-            return 0.37;
-        case Difficulty::hero:
-            return 0.32;
-        case Difficulty::titan:
-            return 0.29;
-        case Difficulty::olympian:
-            return 0.27;
-        }
+    case eWageRate::none: percent -= 10; break;
+    case eWageRate::veryLow: percent -= 6; break;
+    case eWageRate::low: percent -= 3; break;
+    case eWageRate::normal: break;
+    case eWageRate::high: percent += 3; break;
+    case eWageRate::veryHigh: percent += 5; break;
     }
-    case eWageRate::veryLow:
-    {
-        switch (diff)
-        {
-        case Difficulty::beginner:
-            return 0.46;
-        case Difficulty::mortal:
-            return 0.41;
-        case Difficulty::hero:
-            return 0.36;
-        case Difficulty::titan:
-            return 0.33;
-        case Difficulty::olympian:
-            return 0.31;
-        }
-    }
-    case eWageRate::low:
-    {
-        switch (diff)
-        {
-        case Difficulty::beginner:
-            return 0.49;
-        case Difficulty::mortal:
-            return 0.44;
-        case Difficulty::hero:
-            return 0.39;
-        case Difficulty::titan:
-            return 0.36;
-        case Difficulty::olympian:
-            return 0.34;
-        }
-    }
-    case eWageRate::normal:
-    {
-        switch (diff)
-        {
-        case Difficulty::beginner:
-            return 0.52;
-        case Difficulty::mortal:
-            return 0.47;
-        case Difficulty::hero:
-            return 0.42;
-        case Difficulty::titan:
-            return 0.39;
-        case Difficulty::olympian:
-            return 0.37;
-        }
-    }
-    case eWageRate::high:
-    {
-        switch (diff)
-        {
-        case Difficulty::beginner:
-            return 0.55;
-        case Difficulty::mortal:
-            return 0.50;
-        case Difficulty::hero:
-            return 0.45;
-        case Difficulty::titan:
-            return 0.42;
-        case Difficulty::olympian:
-            return 0.4;
-        }
-    }
-    case eWageRate::veryHigh:
-    {
-        switch (diff)
-        {
-        case Difficulty::beginner:
-            return 0.57;
-        case Difficulty::mortal:
-            return 0.52;
-        case Difficulty::hero:
-            return 0.47;
-        case Difficulty::titan:
-            return 0.44;
-        case Difficulty::olympian:
-            return 0.42;
-        }
-    }
-    }
-    return 0;
+    if (health < 20) percent -= 2;
+    else if (health < 35) percent -= 1;
+    else if (health >= 80) percent += 2;
+    else if (health >= 65) percent += 1;
+    return percent / 100.;
 }
 
 double soliderBribeMultiplier(const Difficulty diff)

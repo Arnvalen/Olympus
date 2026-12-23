@@ -8,6 +8,10 @@ void ePopulationData::incPopulation(const int p) {
     mPop += p;
 }
 
+void ePopulationData::incElitePopulation(const int p) {
+    mElitePop += p;
+}
+
 void ePopulationData::incVacancies(const int v) {
     mVacs += v;
 }

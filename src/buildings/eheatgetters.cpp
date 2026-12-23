@@ -225,9 +225,19 @@ eHeat eHeatGetters::appeal(const eBuildingType type, const Difficulty diff) {
     case eBuildingType::chariotFactory: return modelHeat("BUILD_CHARIOT_WORKSHOP", diff);
     case eBuildingType::hippodromePiece: return modelHeat("BUILD_RACE_TRACK", diff);
 
-    case eBuildingType::eliteHousing: return mk(0, 0);
+    case eBuildingType::eliteHousing: return mk(0, 0); // see eliteHouseAppeal
 
     default: return mk(0, 0);
+    }
+}
+
+eHeat eHeatGetters::eliteHouseAppeal(const int level, const Difficulty diff) {
+    switch(level) {
+    case 0: return modelHeat("BUILD_ELITE_HOUSE1_RESIDENCE", diff);
+    case 1: return modelHeat("BUILD_ELITE_HOUSE2_MANSION", diff);
+    case 2: return modelHeat("BUILD_ELITE_HOUSE3_MANOR", diff);
+    case 3: return modelHeat("BUILD_ELITE_HOUSE4_ESTATE", diff);
+    default: return mk(0, 0); // vacant
     }
 }
 

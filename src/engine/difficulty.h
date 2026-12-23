@@ -43,7 +43,8 @@ namespace DifficultyHelpers {
                      const eTaxRate taxRate);
 
     double workerFrac(const Difficulty diff,
-                      const eWageRate wageRate);
+                      const eWageRate wageRate,
+                      const int health);
 
     double costMultiplier(const Difficulty diff);
 

@@ -57,7 +57,7 @@ private:
 
     const eResourceType mRawMaterial;
 
-    const int mMaxRaw = 4;
+    const int mMaxRaw;
     const int mRawUse;
     int mRawCount{0};
 

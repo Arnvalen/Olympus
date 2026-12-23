@@ -24,8 +24,9 @@ int eEmploymentData::employable() const {
     const auto diff = mBoard.difficulty(pid);
     const auto wageRate = mCity.wageRate();
     const double frac = DifficultyHelpers::workerFrac(
-                            diff, wageRate);
-    return frac*mPopData.population();
+                            diff, wageRate, mCity.health());
+    // Villas provide no workers.
+    return frac*mPopData.commonPopulation();
 }
 
 int eEmploymentData::employed() const {

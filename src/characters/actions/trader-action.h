@@ -36,8 +36,8 @@ private:
     stdsptr<WalkableObject> mWalkable =
             WalkableObject::sCreateDefault();
 
-    int mCash = 1000;
-    int mItems = 1000;
+    // Longest list of goods swapped in the last round; sets the pace.
+    int mLastRound = 1;
     stdptr<TradePost> mTradePost;
     stdptr<eBuilding> mUnpackBuilding;
     bool mAtTradePost = false;

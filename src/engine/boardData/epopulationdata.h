@@ -8,12 +8,14 @@ public:
     ePopulationData();
 
     void incVacancies(const int v);
+    void incElitePopulation(const int p);
     void incSettlers(const int s);
     void setSettlers(const int s);
     void incLeft(const int s);
     void nextMonth();
 
     int population() const { return mPop; }
+    int commonPopulation() const { return mPop - mElitePop; }
     int vacancies() const { return mVacs; }
     int settlers() const { return mSettlers; }
     int arrived() const { return mArrivedThisMonth; }
@@ -22,6 +24,7 @@ private:
     void incPopulation(const int p);
 private:
     int mPop{0};
+    int mElitePop{0};
     int mVacs{0};
     int mSettlers{0};
     int mArrivedThisMonth{0};

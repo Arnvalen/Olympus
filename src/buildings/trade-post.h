@@ -1,6 +1,8 @@
 ﻿#ifndef TRADE_POST_H
 #define TRADE_POST_H
 
+#include <array>
+
 #include "warehouse-base.h"
 
 #include "engine/world-city.h"
@@ -51,11 +53,9 @@ public:
 
     bool playerTwoWay() const;
 
-    int buy(const int cash);
-    int sell(const int items);
-
-    int buy(const int cash, std::map<eResourceType, int>& bought);
-    int sell(const int items, std::map<eResourceType, int>& sold);
+    // Both return the number of loads that changed hands.
+    int buy(const int maxLoads, std::map<eResourceType, int>& bought);
+    int sell(const int maxLoads, std::map<eResourceType, int>& sold);
 
     void setWalkable(const stdsptr<WalkableObject>& w);
     void setUnpackBuilding(eBuilding* const b);
@@ -82,6 +82,8 @@ protected:
     int maxDeliverCarts() const override { return 1; }
 private:
     eTile* entryPoint() const;
+    bool staffed() const;
+    int maxTraders() const;
 
     WorldCity& mCity;
     const eTradePostType mType;
@@ -98,6 +100,7 @@ private:
     eBuilding* mUnpackBuilding = this;
 
     int mRouteTimer = 0;
+    std::array<stdptr<eCharacter>, 3> mTraders;
 };
 
 #endif // TRADE_POST_H

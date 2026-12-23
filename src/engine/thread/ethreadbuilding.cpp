@@ -18,6 +18,7 @@
 void eThreadBuilding::load(eBuilding* const src) {
     if(!mCleared) {
         mVacancies = 0;
+        mVillaLevel = -1;
 
         mResourcesAvailable = false;
         mWorkedOn = false;
@@ -79,6 +80,7 @@ void eThreadBuilding::load(eBuilding* const src) {
         case eBuildingType::eliteHousing: {
             const auto h = static_cast<EliteHousing*>(src);
             mVacancies = h->vacancies();
+            mVillaLevel = h->appealLevel();
         } break;
         case eBuildingType::granary:
         case eBuildingType::warehouse:

@@ -862,7 +862,7 @@ void eHerosHall::timeChanged(const int by) {
         }
     }
 
-    const int cupdate = Numbers::sHouseCultureDecrementPeriod;
+    const int cupdate = 20000;
     mUpdateCulture += by;
     if(mUpdateCulture > cupdate) {
         mUpdateCulture -= cupdate;

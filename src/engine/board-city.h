@@ -407,6 +407,7 @@ public:
     int roadState() const { return mRoadState; }
 
     int allBuildingsState() const { return mAllBuildingsState; }
+    void incAllBuildingsState() { mAllBuildingsState++; }
 
     int terrainState() const { return mTerrainState; }
     void incTerrainState();
@@ -614,7 +615,7 @@ private:
     int mTaxesCoverage = 0;
     int mUnrest = 0; // percent
     int mPopularity = 0;
-    int mHealth = 0;
+    int mHealth = 100;
     int mMaintanance = 0;
     int mExcessiveMilitaryServiceCount = 0;
     int mMonthsOfMilitaryService = 0;

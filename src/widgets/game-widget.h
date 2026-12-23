@@ -200,6 +200,12 @@ public:
     int citySourceWidth() const;
     GameBoard* boardForDev() const { return mBoard; }
     void simulateForDev(int by);
+    bool canBuildPierForDev(const int tx, const int ty, eDiagonalOrientation& o,
+                            const eCityId cid, const ePlayerId pid) {
+        return canBuildPier(tx, ty, o, cid, pid, false) &&
+               (waterTileHasAccessToSea(tx, ty) || waterTileHasAccessToSea(tx + 1, ty) ||
+                waterTileHasAccessToSea(tx, ty - 1) || waterTileHasAccessToSea(tx + 1, ty - 1));
+    }
     void openUiForDev(const std::string& name);
     void buildStampForDev(const std::string& path);
     std::string buildCityForDev(const std::string& stamp, const int blocks,

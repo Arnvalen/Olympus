@@ -39,6 +39,8 @@ void eResourceBuildingBase::timeChanged(const int by) {
 int eResourceBuildingBase::add(const eResourceType type,
                                const int count) {
     if(type != mResType) return 0;
+    // A save may hold more than the current limit.
+    if(count > 0 && mResource >= mMaxResource) return 0;
 
     const int r = std::clamp(mResource + count, 0, mMaxResource);
     const int result = r - mResource;

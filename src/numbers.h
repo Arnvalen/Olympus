@@ -122,6 +122,8 @@ struct Numbers {
     static int sTowerSpawnPeriod;
 
     static int sTraderSpawnPeriod;
+    static int sTradeBoatSpawnPeriod;
+    static int sTaxCoveragePeriod;
     static int sTwoWayTradeMax;
 
     static int sChariotBuildingTime;

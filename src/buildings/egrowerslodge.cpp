@@ -166,7 +166,8 @@ void eGrowersLodge::timeChanged(const int by) {
             for(const auto& h : mOliveHarvesters) {
                 if(h) harvesters++;
             }
-            const int fieldCap = 4;
+            // Original: one grower per quarter of the staff.
+            const int fieldCap = 4*vacanciesFilledFraction();
             auto aliveCount = [&]() {
                 return (mGrower ? 1 : 0) + harvesters;
             };

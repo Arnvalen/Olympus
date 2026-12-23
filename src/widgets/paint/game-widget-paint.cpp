@@ -676,7 +676,7 @@ void GameWidget::paintEvent(ePainter &p)
                 {
                     if (h->people() == 0)
                         return;
-                    const bool paid = h->paidTaxes();
+                    const bool paid = h->taxCovered();
                     const int n = paid ? 4 : 0;
                     drawColumn(tp, n, drawX + cdx, drawY + cdy, builTexs.fColumn1);
                 }

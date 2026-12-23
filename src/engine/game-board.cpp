@@ -375,7 +375,10 @@ void GameBoard::updateAppealMapIfNeeded()
             return eHeatGetters::appeal(type, diff);
         };
         const auto task = new eHeatMapTask(cid, rect,
-                                           appeal, finish);
+                                           appeal, finish,
+                                           [diff](const int level) {
+            return eHeatGetters::eliteHouseAppeal(level, diff);
+        });
         mThreadPool.queueTask(task);
     }
 }

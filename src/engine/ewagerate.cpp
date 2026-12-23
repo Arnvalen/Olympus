@@ -32,7 +32,7 @@ double eWageRateHelpers::wageMultiplier(const eWageRate wr) {
     switch(wr) {
     case eWageRate::none: return 0;
     case eWageRate::veryLow: return 2;
-    case eWageRate::low: return 2.5;
+    case eWageRate::low: return 2.6;
     case eWageRate::normal: return 3;
     case eWageRate::high: return 3.4;
     case eWageRate::veryHigh: return 4;

@@ -2,6 +2,8 @@
 
 #include "engine/game-board.h"
 #include "engine/board-city.h"
+#include "engine/difficulty.h"
+#include "buildings/epalace.h"
 
 #include "characters/esettler.h"
 #include "characters/ehomeless.h"
@@ -27,9 +29,13 @@ eHouseBase::~eHouseBase() {
     auto& popData = eHouseBase::popData();
     board.incPopulation(cityId(), -mPeople);
     popData.incVacancies(-vacancies());
+    if(type() == eBuildingType::eliteHousing) {
+        popData.incElitePopulation(-mPeople);
+    }
 }
 
 void eHouseBase::timeChanged(const int by) {
+    mTaxCoverage = std::max(0, mTaxCoverage - by);
     if(mPeople <= 0) return;
     mUpdateCulture += by;
     if(mUpdateCulture > Numbers::sHouseCultureDecrementPeriod) {
@@ -40,6 +46,28 @@ void eHouseBase::timeChanged(const int by) {
         mCompetitors = std::max(0, mCompetitors - 1);
     }
     eBuilding::timeChanged(by);
+}
+
+void eHouseBase::coverTaxes() {
+    const auto p = getBoard().palace(cityId());
+    if(!p || p->cursed()) return;
+    mTaxCoverage = Numbers::sTaxCoveragePeriod;
+}
+
+void eHouseBase::payTaxes(const double multiplier) {
+    mPaidTaxesLastMonth = mPaidTaxes;
+    mPaidTaxes = 0;
+    if(!taxCovered() || mPeople <= 0) return;
+    auto& b = getBoard();
+    const auto cid = cityId();
+    const auto p = b.palace(cid);
+    if(!p || p->cursed()) return;
+    const auto diff = b.difficulty(playerId());
+    const int taxMult = DifficultyHelpers::taxMultiplier(
+                            diff, type(), mLevel);
+    const double tax = multiplier*mPeople*taxMult*b.taxRateF(cid);
+    mPaidTaxes = std::round(tax);
+    b.payTaxes(cid, mPaidTaxes, mPeople);
 }
 
 int eHouseBase::allCultureScience() const {
@@ -120,6 +148,9 @@ void eHouseBase::serializeFields(SaveArchive& ar) {
     eBuilding::serializeFields(ar);
     ar.field("paidTaxes", mPaidTaxes);
     ar.field("paidTaxesLastMonth", mPaidTaxesLastMonth);
+    // Older saves: a house that paid this month counts as just visited.
+    ar.field("taxCoverage", mTaxCoverage,
+             mPaidTaxes > 0 ? Numbers::sTaxCoveragePeriod : 0);
     int level = ar.writing() ? mLevel : 0;
     ar.field("level", level);
     if(ar.reading()) setLevel(level);
@@ -175,6 +206,9 @@ void eHouseBase::setPeople(const int p) {
     if(popData) {
         const int vc = va - vb;
         popData->incVacancies(vc);
+        if(type() == eBuildingType::eliteHousing) {
+            popData->incElitePopulation(pc);
+        }
     }
 
     if(pc < 0) {

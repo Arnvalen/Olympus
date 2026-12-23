@@ -121,6 +121,8 @@ int Numbers::sArtisanBuildTime;
 int Numbers::sTowerSpawnPeriod;
 
 int Numbers::sTraderSpawnPeriod;
+int Numbers::sTradeBoatSpawnPeriod;
+int Numbers::sTaxCoveragePeriod;
 int Numbers::sTwoWayTradeMax;
 
 int Numbers::sChariotBuildingTime;
@@ -350,7 +352,7 @@ void Numbers::sLoad(const std::string& path) {
     loadI("deer_max_count_i", sDeerMaxCount, 7, 2, 100);
     loadI("deer_spawn_period_i", sDeerSpawnPeriod, 8860, 1, 100000);
     loadI("wolf_max_count_i", sWolfMaxCount, 7, 2, 100);
-    loadI("wolf_spawn_period_i", sWolfSpawnPeriod, 4000, 1, 100000);
+    loadI("wolf_spawn_period_i", sWolfSpawnPeriod, 8860, 1, 100000);
     loadI("wolf_hunt_wait_i", sWolfHuntWait, 20, 1, 1000);
     loadI("wolf_hunt_distance_i", sWolfHuntDistance, 15, 1, 1000);
 
@@ -361,7 +363,7 @@ void Numbers::sLoad(const std::string& path) {
 
     loadI("farm_ripe_period_i", sFarmRipePeriod, 25550, 1, 1000000);
 
-    loadI("shepherd_goatherd_max_distance_i", sShepherdGoatherdMaxDistance, 40, 1, 1000);
+    loadI("shepherd_goatherd_max_distance_i", sShepherdGoatherdMaxDistance, 1000, 1, 1000);
     loadI("shepherd_goatherd_max_groom_i", sShepherdGoatherdMaxGroom, 20, 1, 1000);
     loadI("shepherd_goatherd_groom_time_i", sShepherdGoatherdGroomTime, 1000, 1, 10000);
     loadI("shepherd_goatherd_collect_time_i", sShepherdGoatherdCollectTime, 2000, 1, 10000);
@@ -401,8 +403,8 @@ void Numbers::sLoad(const std::string& path) {
         sCollapseRiskPeriodTable[m] = static_cast<int>(sCollapseRiskPeriodMultiplier * pow(sCollapseRiskPeriodBaseIncrement + m, sCollapseRiskPeriodExponent));
     }
 
-    loadI("house_culture_decrement_period_i", sHouseCultureDecrementPeriod, 20000, 1, 1000000);
-    loadI("house_water_decrement_period_i", sHouseWaterDecrementPeriod, 7500, 1, 1000000);
+    loadI("house_culture_decrement_period_i", sHouseCultureDecrementPeriod, 7875, 1, 1000000);
+    loadI("house_water_decrement_period_i", sHouseWaterDecrementPeriod, 7875, 1, 1000000);
     loadI("house_hygiene_decrement_period_i", sHouseHygieneDecrementPeriod, 25000, 1, 1000000);
     loadD("house_heal_plague_period_multiplier_d", sHouseHealPlaguePeriodMultiplier, 10, 1, 100);
     loadD("house_heal_plague_period_base_multiplier_d", sHouseHealPlaguePeriodBaseMultiplier, 1000, 1, 100000);
@@ -444,7 +446,9 @@ void Numbers::sLoad(const std::string& path) {
 
     loadI("tower_spawn_period_i", sTowerSpawnPeriod, 5000, 1, 1000000);
 
-    loadI("trader_spawn_period_i", sTraderSpawnPeriod, 30000, 1, 1000000);
+    loadI("trader_spawn_period_i", sTraderSpawnPeriod, 2624, 1, 1000000);
+    loadI("trade_boat_spawn_period_i", sTradeBoatSpawnPeriod, 19680, 1, 1000000);
+    loadI("tax_coverage_period_i", sTaxCoveragePeriod, 32800, 1, 1000000);
     loadI("two_way_trade_max_i", sTwoWayTradeMax, 4, 0, 100);
 
     loadI("chariot_building_time_i", sChariotBuildingTime, 20000, 1, 1000000);
@@ -467,7 +471,7 @@ void Numbers::sLoad(const std::string& path) {
     loadI("fish_collect_period_i", sFishCollectTime, 29000, 1, 1000000);
     loadI("urchin_collect_period_i", sUrchinCollectTime, 29000, 1, 1000000);
 
-    loadI("grower_max_distance_i", sGrowerMaxDistance, 40, 5, 1000);
+    loadI("grower_max_distance_i", sGrowerMaxDistance, 1000, 5, 1000);
     loadI("grower_max_groom_i", sGrowerMaxGroom, 5, 1, 1000);
     loadI("grower_work_time_i", sGrowerWorkTime, 2000, 1, 1000000);
     loadI("grower_spawn_wait_time_i", sGrowerSpawnWaitTime, 1500, 1, 1000000);

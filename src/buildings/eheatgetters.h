@@ -14,6 +14,8 @@ namespace eHeatGetters {
 
     eHeat appeal(const eBuildingType type);
     eHeat appeal(const eBuildingType type, Difficulty diff);
+    // An occupied villa: 0 residence, 1 mansion, 2 manor, 3 estate.
+    eHeat eliteHouseAppeal(const int level, Difficulty diff);
     eHeat housing(const eBuildingType type);
     eHeat culture(const eBuildingType type);
     eHeat industry(const eBuildingType type);

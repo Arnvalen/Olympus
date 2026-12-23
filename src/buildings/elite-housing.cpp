@@ -201,23 +201,9 @@ int EliteHousing::provide(const eProvide p, const int n) {
         value = &mCompetitors;
         break;
 
-    case eProvide::taxes: {
-        if(mPaidTaxes) return 0;
-        auto& b = getBoard();
-        const auto cid = cityId();
-        const auto p = b.palace(cid);
-        if(!p || p->cursed()) return 0;
-        const auto pid = playerId();
-        const auto diff = b.difficulty(pid);
-        const int taxMult = DifficultyHelpers::taxMultiplier(
-                                diff, type(), mLevel);
-        const double tax = Numbers::sEliteHousingTaxMultiplier *
-                           mPeople * taxMult * b.taxRateF(cid);
-        const int iTax = std::round(tax);
-        b.payTaxes(cid, iTax, mPeople);
-        mPaidTaxes = iTax;
-        return iTax;
-    }
+    case eProvide::taxes:
+        coverTaxes();
+        return 0;
     default:
         return eBuilding::provide(p, n);
     }
@@ -232,16 +218,25 @@ int EliteHousing::provide(const eProvide p, const int n) {
 
 void EliteHousing::timeChanged(const int by) {
     const int lupdate = 1000;
+    mUpdateLevel += by;
     if(mUpdateLevel > lupdate) {
         mUpdateLevel -= lupdate;
         updateLevel();
+    }
+    const int appeal = appealLevel();
+    if(appeal != mLastAppealLevel) {
+        mLastAppealLevel = appeal;
+        auto& board = getBoard();
+        const auto city = board.boardCityWithId(cityId());
+        if(city) city->incAllBuildingsState();
+        board.incState();
+        board.scheduleAppealMapUpdate(cityId());
     }
     eHouseBase::timeChanged(by);
 }
 
 void EliteHousing::nextMonth() {
-    mPaidTaxesLastMonth = mPaidTaxes;
-    mPaidTaxes = 0;
+    payTaxes(Numbers::sEliteHousingTaxMultiplier);
     const int cfood = round((mPeople + mHorses)*0.25);
     const int cfleece = 2;
     const int coil = 2;

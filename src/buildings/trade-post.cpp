@@ -274,10 +274,20 @@ std::vector<Overlay> TradePost::getOverlaysAtTile(const eTileSize size,
 }
 
 void TradePost::timeChanged(const int by) {
-    mRouteTimer += by;
-    if(mRouteTimer > Numbers::sTraderSpawnPeriod) {
-        mRouteTimer = 0;
-        if(trades()) spawnTrader();
+    int traders = 0;
+    for(const auto& t : mTraders) {
+        if(t) traders++;
+    }
+    // Original: the next one only sets off once there is room for it.
+    if(traders < maxTraders()) {
+        mRouteTimer += by;
+        const int period = mType == eTradePostType::pier ?
+                               Numbers::sTradeBoatSpawnPeriod :
+                               Numbers::sTraderSpawnPeriod;
+        if(mRouteTimer > period) {
+            mRouteTimer = 0;
+            if(trades()) spawnTrader();
+        }
     }
     WarehouseBase::timeChanged(by);
 }
@@ -332,6 +342,26 @@ eTile* TradePost::entryPoint() const {
     }
 }
 
+// Original: one trader for small yearly quotas, two for medium and three for
+// large ones, averaged over the goods the city deals in.
+int TradePost::maxTraders() const {
+    if(playerTwoWay()) return 2;
+    int total = 0;
+    int goods = 0;
+    const auto add = [&](const std::vector<eResourceTrade>& trades) {
+        for(const auto& t : trades) {
+            goods++;
+            if(t.fMax > 24) total += 3;
+            else if(t.fMax > 12) total += 2;
+            else if(t.fMax > 0) total += 1;
+        }
+    };
+    add(mCity.buys());
+    add(mCity.sells());
+    if(goods == 0) return 0;
+    return std::min<int>((total + goods - 1)/goods, mTraders.size());
+}
+
 void TradePost::spawnTrader() {
     const auto entryPoint = TradePost::entryPoint();
     auto& board = getBoard();
@@ -351,6 +381,12 @@ void TradePost::spawnTrader() {
     ta->setWalkable(WalkableObject::sCreateRect(
                         mUnpackBuilding, mWalkable));
     r->setAction(ta);
+
+    for(auto& t : mTraders) {
+        if(t) continue;
+        t = r.get();
+        break;
+    }
 }
 
 bool TradePost::playerTwoWay() const {
@@ -362,19 +398,14 @@ bool TradePost::playerTwoWay() const {
     return targetOnBoard && targetPid == thisPid;
 }
 
-int TradePost::buy(const int cash) {
-    std::map<eResourceType, int> bought;
-    return buy(cash, bought);
+// Original: caravans turn back when less than half of the staff is there.
+bool TradePost::staffed() const {
+    return vacanciesFilledFraction() >= 0.5;
 }
 
-int TradePost::sell(const int items) {
-    std::map<eResourceType, int> sold;
-    return sell(items, sold);
-}
-
-int TradePost::buy(const int cash, std::map<eResourceType, int>& bought) {
-    if(!trades()) return 0;
-    int spent = 0;
+int TradePost::buy(const int maxLoads, std::map<eResourceType, int>& bought) {
+    if(!trades() || !staffed()) return 0;
+    int loads = 0;
     auto& brd = getBoard();
     const auto targetCid = mCity.cityId();
     const auto targetPid = brd.cityIdToPlayerId(targetCid);
@@ -386,8 +417,7 @@ int TradePost::buy(const int cash, std::map<eResourceType, int>& bought) {
     if(targetOnBoard && targetPid == thisPid) {
         const auto es = eResourceTypeHelpers::extractResourceTypes(allowedExports);
         for(const auto e : es) {
-            const int price = brd.price(e);
-            if(price > cash) continue;
+            if(loads >= maxLoads) break;
             const int c = count(e);
             if(c <= 0) continue;
             const int max = e == eResourceType::sculpture ? Numbers::sTwoWayTradeMax :
@@ -395,33 +425,35 @@ int TradePost::buy(const int cash, std::map<eResourceType, int>& bought) {
             if(thisC->exported(targetCid, e) > max) continue;
             take(e, 1);
             thisC->addExported(targetCid, e, 1);
-            spent += price;
+            loads++;
             bought[e] += 1;
         }
     } else {
+        int spent = 0;
         for(auto& b : mCity.buys()) {
+            if(loads >= maxLoads) break;
             const auto expt = allowedExports & b.fType;
             const int price = brd.price(b.fType);
             const bool exp = static_cast<bool>(expt);
             if(!exp) continue;
             if(b.used(thisPid) >= b.fMax) continue;
-            if(price > cash) continue;
             const int c = count(b.fType);
             if(c <= 0) continue;
             take(b.fType, 1);
             b.incUsed(thisPid, 1);
+            loads++;
             spent += price;
             bought[b.fType] += 1;
         }
         const auto pid = playerId();
         brd.incDrachmas(pid, spent, eFinanceTarget::exports);
     }
-    return spent;
+    return loads;
 }
 
-int TradePost::sell(const int items, std::map<eResourceType, int>& sold) {
-    if(!trades()) return 0;
-    int earned = 0;
+int TradePost::sell(const int maxLoads, std::map<eResourceType, int>& sold) {
+    if(!trades() || !staffed()) return 0;
+    int loads = 0;
     auto& brd = getBoard();
     const auto srcCid = mCity.cityId();
     const auto srcPid = brd.cityIdToPlayerId(srcCid);
@@ -435,28 +467,31 @@ int TradePost::sell(const int items, std::map<eResourceType, int>& sold) {
         const auto es = srcC->exported(thisCid);
         for(const auto& e : es) {
             if(!static_cast<bool>(allowedImports & e.first)) continue;
+            if(loads >= maxLoads) break;
             if(e.second < 1) continue;
-            const int price = brd.price(e.first);
-            if(price > items) continue;
             const int c = spaceLeftDontAccept(e.first);
             if(c <= 0) continue;
             addNotAccept(e.first, 1);
             srcC->removeExported(thisCid, e.first, 1);
-            earned += price;
+            loads++;
             sold[e.first] += 1;
         }
     } else {
+        // Original: no more imports once the treasury is 2000 in debt.
+        if(brd.drachmas(thisPid) <= -2000) return 0;
+        int earned = 0;
         for(auto& b : mCity.sells()) {
+            if(loads >= maxLoads) break;
             const auto impt = allowedImports & b.fType;
             const bool imp = static_cast<bool>(impt);
             const int price = brd.price(b.fType);
             if(!imp) continue;
             if(b.used(thisPid) >= b.fMax) continue;
-            if(price > items) continue;
             const int c = spaceLeftDontAccept(b.fType);
             if(c <= 0) continue;
             addNotAccept(b.fType, 1);
             b.incUsed(thisPid, 1);
+            loads++;
             earned += price;
             sold[b.fType] += 1;
             if(const auto thisC = brd.boardCityWithId(thisCid))
@@ -465,7 +500,7 @@ int TradePost::sell(const int items, std::map<eResourceType, int>& sold) {
         const auto pid = playerId();
         brd.incDrachmas(pid, -earned, eFinanceTarget::importCosts);
     }
-    return earned;
+    return loads;
 }
 
 void TradePost::setWalkable(const stdsptr<WalkableObject>& w) {
@@ -497,6 +532,12 @@ void TradePost::serializeFields(SaveArchive& ar) {
     ar.field("cartAccept", mCartAccept, eResourceType::none);
     ar.field("cartDontAccept", mCartDontAccept, eResourceType::none);
     ar.field("routeTimer", mRouteTimer, 0);
+    // Older saves did not keep track of the traders on their way.
+    int traders = mTraders.size();
+    ar.field("traderCount", traders, 0);
+    if(traders > 0) ar.characterField("trader1", &getBoard(), mTraders[0]);
+    if(traders > 1) ar.characterField("trader2", &getBoard(), mTraders[1]);
+    if(traders > 2) ar.characterField("trader3", &getBoard(), mTraders[2]);
     if(mType == eTradePostType::pier) {
         ar.buildingAsField("unpackBuilding", &getBoard(), mUnpackBuilding);
     }

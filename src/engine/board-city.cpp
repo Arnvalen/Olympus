@@ -342,7 +342,7 @@ void BoardCity::updateCoverage() {
             if(h->actorsAstronomers() > 0) {
                 drama += p;
             }
-            if(h->paidTaxes()) {
+            if(h->taxCovered()) {
                 taxes += p;
             }
             if(const auto ch = dynamic_cast<SmallHouse*>(b)) {

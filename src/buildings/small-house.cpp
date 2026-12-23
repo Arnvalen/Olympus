@@ -122,25 +122,8 @@ int SmallHouse::provide(const eProvide p, const int n)
         break;
 
     case eProvide::taxes:
-    {
-        if (mPaidTaxes)
-            return 0;
-        auto &b = getBoard();
-        const auto cid = cityId();
-        const auto p = b.palace(cid);
-        if (!p || p->cursed())
-            return 0;
-        const auto pid = playerId();
-        const auto diff = b.difficulty(pid);
-        const int taxMult = DifficultyHelpers::taxMultiplier(
-            diff, type(), mLevel);
-        const double tax = Numbers::sCommonHousingTaxMulitplier *
-                           mPeople * taxMult * b.taxRateF(cid);
-        const int iTax = std::round(tax);
-        b.payTaxes(cid, iTax, mPeople);
-        mPaidTaxes = iTax;
-        return iTax;
-    }
+        coverTaxes();
+        return 0;
 
     case eProvide::satisfaction:
     {
@@ -336,8 +319,7 @@ void SmallHouse::timeChanged(const int by)
 
 void SmallHouse::nextMonth()
 {
-    mPaidTaxesLastMonth = mPaidTaxes;
-    mPaidTaxes = 0;
+    payTaxes(Numbers::sCommonHousingTaxMulitplier);
     mSatisfactionProvidedThisMonth = false;
     const int cfood = round(mPeople * 0.25);
     const int cfleece = (mLevel > 2 && mPeople > 0) ? 2 : 0;
