@@ -21,7 +21,7 @@ public:
     void removeBoard(const eCityId cid);
 
     void queueTask(eTask* const task);
-    void handleFinished();
+    int handleFinished();
 
     void scheduleDataUpdate();
 

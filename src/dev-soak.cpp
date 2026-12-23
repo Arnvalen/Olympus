@@ -2,6 +2,12 @@
 
 #include "buildings/ebuilding.h"
 #include "buildings/ehuntinglodge.h"
+#include "buildings/eblackmarbleworkshop.h"
+#include "buildings/efoundry.h"
+#include "buildings/emasonryshop.h"
+#include "buildings/emint.h"
+#include "buildings/erefinery.h"
+#include "buildings/etimbermill.h"
 #include "buildings/small-house.h"
 #include "buildings/trade-post.h"
 #include "buildings/epier.h"
@@ -384,6 +390,83 @@ bool startTrade(GameWidget* const gw, GameBoard& board) {
     return tradersOut(board) > 0;
 }
 
+// OLYMPUS_DEV_MINES=n: one fully staffed mill, mine or quarry of each kind about
+// n tiles from what it digs, emptied every day. Prints what it brings in a year.
+bool mineTest(GameWidget* const gw, GameBoard& board) {
+    const int wanted = std::atoi(std::getenv("OLYMPUS_DEV_MINES"));
+    const auto cid = playerCity(board);
+    struct Kind { const char* fName; eHasResourceObjectType fFrom; eBuildingType fType; stdptr<eResourceCollectBuilding> fB; int fDistance; };
+    std::vector<Kind> kinds = {
+        {"timber mill", eHasResourceObjectType::forest, eBuildingType::timberMill, nullptr, 0},
+        {"foundry", eHasResourceObjectType::copper, eBuildingType::foundry, nullptr, 0},
+        {"mint", eHasResourceObjectType::silver, eBuildingType::mint, nullptr, 0},
+        {"refinery", eHasResourceObjectType::orichalc, eBuildingType::refinery, nullptr, 0},
+        {"marble", eHasResourceObjectType::marble, eBuildingType::masonryShop, nullptr, 0},
+        {"black marble", eHasResourceObjectType::blackMarble, eBuildingType::blackMarbleWorkshop, nullptr, 0}};
+    int built = 0;
+    for(auto& k : kinds) {
+        const auto has = eHasResourceObject::sCreate(k.fFrom);
+        std::vector<eTile*> from;
+        std::vector<std::pair<int, eTile*>> spots;
+        board.iterateOverAllTiles([&](eTile* const t) { if(t->cityId() == cid && has->has(t)) from.push_back(t); });
+        if(from.empty()) continue;
+        board.iterateOverAllTiles([&](eTile* const t) {
+            if(t->cityId() != cid || t->underBuilding()) return;
+            int best = INT_MAX;
+            for(const auto f : from) best = std::min(best, std::max(std::abs(f->x() - t->x()), std::abs(f->y() - t->y())));
+            spots.push_back({std::abs(best - wanted), t});
+        });
+        std::sort(spots.begin(), spots.end());
+        for(const auto& [off, t] : spots) {
+            if(off > 3) break;
+            const bool r = board.build(t->x(), t->y(), 2, 2, cid, board.personPlayer(), false, [&]() -> stdsptr<eBuilding> {
+                switch(k.fType) {
+                case eBuildingType::timberMill: return e::make_shared<eTimberMill>(board, cid);
+                case eBuildingType::foundry: return e::make_shared<eFoundry>(board, cid);
+                case eBuildingType::mint: return e::make_shared<eMint>(board, cid);
+                case eBuildingType::refinery: return e::make_shared<eRefinery>(board, cid);
+                case eBuildingType::masonryShop: return e::make_shared<eMasonryShop>(board, cid);
+                default: return e::make_shared<eBlackMarbleWorkshop>(board, cid);
+                }
+            });
+            if(!r) continue;
+            k.fB = static_cast<eResourceCollectBuilding*>(t->underBuilding());
+            k.fDistance = wanted + off;
+            built++;
+            break;
+        }
+    }
+    if(!built) { printf("MINES nothing to dig on this map\n"); return false; }
+    int first[8] = {};
+    const auto watch = [&](const int years) {
+        const int end = board.totalTime() + years*192*656;
+        while(board.totalTime() < end) {
+            gw->simulateForDev(41);
+            std::this_thread::sleep_for(std::chrono::microseconds(300)); // the walks are searched in the background
+            for(size_t i = 0; i < kinds.size(); i++) {
+                const auto& b = kinds[i].fB;
+                if(!b) continue;
+                b->setEmployed(b->maxEmployees());
+                b->provide(eProvide::maintanance, 100);
+                first[i] += b->take(b->resourceType(), 8);
+            }
+        }
+    };
+    watch(1);
+    std::fill(std::begin(first), std::end(first), 0);
+    const int before = board.drachmas(board.personPlayer());
+    watch(2);
+    for(size_t i = 0; i < kinds.size(); i++) {
+        const auto& k = kinds[i];
+        if(!k.fB) continue;
+        if(k.fType == eBuildingType::mint)
+            printf("MINES %s at %d tiles: %.1f loads of silver a year\n", k.fName, k.fDistance, double(k.fB->producedThisYear()));
+        else printf("MINES %s at %d tiles: %.1f loads a year\n", k.fName, k.fDistance, first[i]/2.);
+    }
+    printf("MINES drachmas %+d in two years\n", board.drachmas(board.personPlayer()) - before);
+    return true;
+}
+
 // OLYMPUS_DEV_WOLF=1: a sheep that stands still near a pack, alone, watched by
 // a shepherd, then out of sight. Only the first one should be eaten.
 bool wolfTest(GameWidget* const gw, GameBoard& board) {
@@ -558,6 +641,10 @@ bool step(MainWindow& window, SoakState& s) {
             finish(window, huntTest(gw, board) ? "OK" : "FAILED to hunt");
             return false;
         }
+        if(std::getenv("OLYMPUS_DEV_MINES")) {
+            finish(window, mineTest(gw, board) ? "OK" : "FAILED nothing to dig");
+            return false;
+        }
         if(std::getenv("OLYMPUS_DEV_WOLF")) {
             finish(window, wolfTest(gw, board) ? "OK" : "FAILED the wolf test");
             return false;
@@ -575,6 +662,7 @@ bool step(MainWindow& window, SoakState& s) {
             if(!sReloaded) { // OLYMPUS_DEV_TRADE=2: saved with traders under way
                 sReloaded = true;
                 if(!startTrade(gw, board)) { finish(window, "FAILED to trade"); return false; }
+                board.waitUntilFinished(); // as saveGame() does
                 s.fBefore = summary(board, true);
                 if(!window.saveGame(savePath)) { finish(window, "FAILED to save"); return false; }
                 s.fCheckLoad = true;
@@ -628,6 +716,7 @@ bool step(MainWindow& window, SoakState& s) {
         const int n = year - s.fStartYear;
         if(!over && !s.fSaved && n >= std::max(1, years / 2) && int(board.date().month()) >= 1) {
             s.fSaved = true;
+            board.waitUntilFinished(); // as saveGame() does
             s.fBefore = summary(board, true);
             if(!window.saveGame(savePath)) { finish(window, "FAILED to save"); return false; }
             s.fCheckLoad = true;

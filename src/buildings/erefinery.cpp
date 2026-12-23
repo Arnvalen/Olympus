@@ -15,5 +15,5 @@ eRefinery::eRefinery(GameBoard& board, const eCityId cid) :
                              2, 2, 16, eResourceType::orichalc, cid) {
     GameTextures::loadRefinery();
     setMaxResource(5);
-    setRawCountCollect(4);
+    setTeam({3, 2, 1, 1, 0}, 656);
 }

@@ -6,6 +6,8 @@
 #include "textures/building-textures.h"
 #include "characters/actions/ecollectresourceaction.h"
 
+#include <array>
+
 class eResourceCollectorBase;
 class SaveArchive;
 
@@ -53,7 +55,18 @@ protected:
     void setRawInc(const int i) { mRawInc = i; }
 
     void setRawCountCollect(const int r) { mRawCountCollect = r; }
+
+    // Mills and mines: up to three collectors, each bringing a quarter of a load
+    // that is ready at once. byStaff: how many at 100, 75, 50, 25 and 1 % of the
+    // staff; checkPeriod: how often the building sends the missing ones.
+    void setTeam(const std::array<int, 5>& byStaff, const int checkPeriod);
 private:
+    bool usesTeam() const { return mTeamPeriod > 0; }
+    int teamSize() const;
+    int staffIndex() const;
+    void teamTimeChanged(const int by);
+    stdsptr<eResourceCollectorBase> spawnCollector();
+
     const eCharGenerator mCharGenerator;
     const std::vector<BuildingTextures>& mTextures;
 
@@ -85,6 +98,15 @@ private:
 
     int mWaitTime = 5000;
     double mSpawnTime = mWaitTime;
+
+    std::array<int, 5> mTeamByStaff{};
+    int mTeamPeriod = 0;
+    std::array<stdptr<eResourceCollectorBase>, 3> mTeam;
+    int mTeamTime = 1000000; // the first ones leave at once
+    int mTeamWait = 0;       // they leave one after the other
+    int mTeamLeaving = 0;
+    int mUnits = 0;          // hundredths of a load
+    int mMintTime = 0;
 };
 
 #endif // ERESOURCECOLLECTBUILDING_H

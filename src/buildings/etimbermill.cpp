@@ -15,5 +15,5 @@ eTimberMill::eTimberMill(GameBoard& board, const eCityId cid) :
                              2, 2, 12, eResourceType::wood, cid) {
     GameTextures::loadTimberMill();
     setMaxResource(5);
-    setRawCountCollect(4);
+    setTeam({3, 2, 2, 1, 1}, 5*656);
 }

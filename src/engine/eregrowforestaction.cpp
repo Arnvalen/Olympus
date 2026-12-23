@@ -5,7 +5,7 @@
 #include "fileIO/save-archive.h"
 
 eRegrowForestAction::eRegrowForestAction(eTile* const tile) :
-    ePlannedAction(false, 500000, ePlannedActionType::regrowForest),
+    ePlannedAction(false, 37000, ePlannedActionType::regrowForest),
     mTile(tile) {}
 
 eRegrowForestAction::eRegrowForestAction() :

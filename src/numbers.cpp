@@ -464,10 +464,10 @@ void Numbers::sLoad(const std::string& path) {
     loadD("tree_vine_cursed_fully_ripe_period_multiplier_d", sTreeVineCursedFullyRipePeriodMultiplier, 0.333, 0.1, 1.);
     loadD("tree_vine_cursed_ripe_period_multiplier_d", sTreeVineCursedRipePeriodMultiplier, 3., 1, 9);
 
-    loadI("marble_collect_period_i", sMarbleCollectTime, 9800, 1, 1000000);
-    loadI("bronze_collect_period_i", sBronzeCollectTime, 8500, 1, 1000000);
-    loadI("silver_collect_period_i", sSilverCollectTime, 8500, 1, 1000000);
-    loadI("wood_collect_period_i", sWoodCollectTime, 8500, 1, 1000000);
+    loadI("marble_collect_period_i", sMarbleCollectTime, 21000, 1, 1000000);
+    loadI("bronze_collect_period_i", sBronzeCollectTime, 5250, 1, 1000000);
+    loadI("silver_collect_period_i", sSilverCollectTime, 5250, 1, 1000000);
+    loadI("wood_collect_period_i", sWoodCollectTime, 5250, 1, 1000000);
     loadI("fish_collect_period_i", sFishCollectTime, 29000, 1, 1000000);
     loadI("urchin_collect_period_i", sUrchinCollectTime, 29000, 1, 1000000);
 

@@ -65,5 +65,5 @@ void ePatrolTarget::timeChanged(const int by) {
 void ePatrolTarget::serializeFields(SaveArchive& ar) {
     ePatrolBuildingBase::serializeFields(ar);
     ar.field("showDays", mShowDays);
-    // mDayAccum is a transient sub-day remainder; not serialized.
+    ar.field("dayAccum", mDayAccum, 0);
 }

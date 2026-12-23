@@ -122,9 +122,16 @@ Les packs déjà faits sont ignorés ; `--only Zeus_Terrain` en refait un seul.
   meute ne meurt plus sur place, et ne manque donc plus au rechargement.
 - Scierie, fonderie, raffinerie d'orichalque, quai aux oursins et pavillon de chasse s'arrêtent à 5 chargements en
   stock (8 auparavant) ; marbre et marbre noir restent à 8.
+- Mines et scieries (`eResourceCollectBuilding::setTeam`) : comme dans `Zeus.exe`, jusqu'à trois ouvriers selon le
+  personnel, chacun rapportant un quart de chargement prêt aussitôt (un seul ouvrier et une transformation auparavant).
+  Une fonderie à 4 cases du minerai passe de 8 à 12 chargements par an. L'hôtel des monnaies garde 3 chargements et
+  frappe toutes les 17 journées. Un arbre abattu repousse en 57 jours (762 auparavant). Marbre : 9 chargements par an.
+- Sauvegardes : les chemins encore cherchés en arrière-plan sont attendus avant d'écrire ; sinon un promeneur sur le
+  point de partir était oublié.
 - Vérification : `OLYMPUS_DEV_HUNT=n` avec `--dev-soak` (pavillon à n cases du gibier), `OLYMPUS_DEV_TRADE=1` (un an de commerce avec chaque
   partenaire) ou `=2` (sauvegarde avec des marchands en route), `OLYMPUS_DEV_VILLA=1` (attrait des villas),
   `OLYMPUS_DEV_WOLF=1` (mouton seul, gardé ou éloigné),
+  `OLYMPUS_DEV_MINES=n` (production d'une mine de chaque sorte à n cases),
   `OLYMPUS_DEV_WATCH=années` avec
   `--dev-load-recent` (état d'une partie), `OLYMPUS_DEV_POINTS=1` (points de gibier d'une carte).
 - Transports ennemis : leur propre image et leurs valeurs d'origine (100 points de vie en général, sans arme).

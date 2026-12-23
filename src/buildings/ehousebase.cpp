@@ -157,6 +157,7 @@ void eHouseBase::serializeFields(SaveArchive& ar) {
     int people = ar.writing() ? mPeople : 0;
     ar.field("people", people);
     if(ar.reading()) setPeople(people);
+    ar.field("pendingEvict", mPendingEvict, 0);
     ar.field("food", mFood);
     ar.field("fleece", mFleece);
     ar.field("oil", mOil);

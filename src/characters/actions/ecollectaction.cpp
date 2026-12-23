@@ -60,7 +60,8 @@ void eCollectAction::increment(const int by) {
     int period = 10000;
     if(cType == eCharacterType::marbleMiner) {
         period = Numbers::sMarbleCollectTime;
-    } else if(cType == eCharacterType::bronzeMiner) {
+    } else if(cType == eCharacterType::bronzeMiner ||
+              cType == eCharacterType::orichalcMiner) {
         period = Numbers::sBronzeCollectTime;
     } else if(cType == eCharacterType::silverMiner) {
         period = Numbers::sSilverCollectTime;

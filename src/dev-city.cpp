@@ -3,7 +3,9 @@
 #include "buildings/ehousebase.h"
 #include "buildings/etriremewharf.h"
 #include "characters/etrireme.h"
+#include "characters/esettler.h"
 #include "characters/actions/fighting-action.h"
+#include "characters/actions/esettleraction.h"
 #include "characters/esoldier.h"
 #include "characters/soldier-banner.h"
 #include "dev-launch.h"
@@ -27,6 +29,7 @@
 #include <climits>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <memory>
 #include <thread>
 #include <set>
@@ -56,6 +59,7 @@ struct CityState {
     std::set<int> fSunk[2];
     std::set<int> fSunkWarships;
     std::string fBefore;
+    std::multiset<std::string> fDetails;
     std::string fShot;    // take it after the next paint
 };
 
@@ -105,6 +109,45 @@ std::string summary(GameBoard& board, const eCityId cid) {
              elite[0], elite[1], elite[2], elite[3], board.characters().size(),
              a.banners, a.abroad, a.deployed, a.rabble, a.hoplites, a.horsemen, a.temple, a.onMap, a.enemies, palace);
     return buf;
+}
+
+// Who lives where and who walks where, to name what a reload changes.
+std::multiset<std::string> details(GameBoard& board) {
+    std::multiset<std::string> r;
+    const auto at = [](eTile* const t) {
+        return t ? std::to_string(t->x()) + "," + std::to_string(t->y()) : std::string("nowhere");
+    };
+    r.insert("time " + std::to_string(board.totalTime()));
+    for(const auto b : board.buildings()) {
+        if(b->type() != eBuildingType::commonHouse && b->type() != eBuildingType::eliteHousing) continue;
+        const auto h = static_cast<eHouseBase*>(b);
+        r.insert("house " + at(b->centerTile()) + " people " + std::to_string(h->people()));
+    }
+    std::map<int, int> types;
+    for(const auto c : board.characters()) {
+        if(!c) continue;
+        types[int(c->type())]++;
+        if(const auto p = dynamic_cast<eActionWithComeback*>(c->action())) {
+            if(c->tile() && p->startTile() == c->tile()) r.insert("at its door: type " + std::to_string(int(c->type())));
+        }
+        const auto a = dynamic_cast<eSettlerAction*>(c->action());
+        if(a) r.insert("settler type " + std::to_string(int(c->type())) + " at " + at(c->tile()) +
+                       " with " + std::to_string(a->nPeople()) +
+                       (c->type() == eCharacterType::settler && static_cast<eSettler*>(c)->emigrant() ? " leaving" : ""));
+    }
+    for(const auto& [t, n] : types) r.insert("characters type " + std::to_string(t) + ": " + std::to_string(n));
+    return r;
+}
+
+// A family that stands at its door asks for its way, gets it and moves in. A load
+// does this at once and a running game at its next step, so both are compared after it.
+void nextStep(GameWidget* const gw, GameBoard& board) {
+    for(int k = 0; k < 6; k++) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(30));
+        board.handleFinishedTasks();
+        if(k % 2) gw->simulateForDev(8);
+    }
+    board.handleFinishedTasks();
 }
 
 // The traders and farms this run does not build: fills the city's own stores.
@@ -392,10 +435,16 @@ bool step(MainWindow& window, CityState& s) {
     }
     if(s.fCheckLoad) {
         s.fCheckLoad = false;
+        nextStep(gw, board);
         const auto after = summary(board, cid);
         const bool same = after == s.fBefore;
         printf("  reload %s\n    before %s\n", same ? "SAME" : "DIFFERENT", s.fBefore.c_str());
-        if(!same) printf("    after  %s\n", after.c_str());
+        if(!same) {
+            printf("    after  %s\n", after.c_str());
+            const auto now = details(board);
+            for(const auto& l : s.fDetails) if(!now.count(l)) printf("    - %s\n", l.c_str());
+            for(const auto& l : now) if(!s.fDetails.count(l)) printf("    + %s\n", l.c_str());
+        }
     }
     if(!s.fShot.empty() && !s.fOptions.fShots.empty()) {
         // wait until both armies have met, then let two frames be painted
@@ -461,8 +510,10 @@ bool step(MainWindow& window, CityState& s) {
         const int when = s.fPhase == Phase::fight ? (s.fOptions.fArmy == "navy" ? 4 : 25) : s.fPhase == Phase::abroad ? 20 : 300;
         if(s.fPhase != Phase::grow && !s.fReloaded && s.fDays >= when) {
             s.fReloaded = true;
-            s.fBefore = summary(board, cid);
             if(!window.saveGame(savePath)) { finish(window, "FAILED to save"); return false; }
+            nextStep(gw, board); // the same game without a reload, a moment later
+            s.fBefore = summary(board, cid);
+            s.fDetails = details(board);
             s.fCheckLoad = true;
             s.fFrames = 0;
             s.fSub = 0;

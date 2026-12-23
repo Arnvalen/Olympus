@@ -1214,10 +1214,12 @@ void GameBoard::giftToReceived(const stdsptr<WorldCity> &c,
 
 void GameBoard::waitUntilFinished()
 {
-    while (!mThreadPool.finished())
+    // An answer may be ready but unread, and reading it may ask for more.
+    for (int i = 0; i < 100; i++)
     {
         mThreadPool.waitFinished();
-        mThreadPool.handleFinished();
+        if (mThreadPool.handleFinished() == 0)
+            break;
     }
 }
 

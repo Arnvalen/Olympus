@@ -122,7 +122,7 @@ void eThreadPool::queueTask(eTask *const task)
     d->fCv.notify_one();
 }
 
-void eThreadPool::handleFinished()
+int eThreadPool::handleFinished()
 {
     std::vector<eTask *> tasks;
     {
@@ -134,6 +134,7 @@ void eThreadPool::handleFinished()
         t->finish();
         delete t;
     }
+    return tasks.size();
 }
 
 void eThreadPool::scheduleDataUpdate()

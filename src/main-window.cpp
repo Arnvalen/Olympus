@@ -577,6 +577,8 @@ void MainWindow::episodeLost() {
 }
 
 bool MainWindow::saveGame(const std::string& path) {
+    // What is still searched in the background is not part of a save.
+    if(mBoard) mBoard->waitUntilFinished();
     auto ez2Path = std::filesystem::path(path);
     ez2Path.replace_extension(".ez2");
     return writeGameSaveFile(ez2Path.string(), "eZeus.ez2", mGW, mCampaign);

@@ -15,5 +15,5 @@ eFoundry::eFoundry(GameBoard& board, const eCityId cid) :
                              2, 2, 15, eResourceType::bronze, cid) {
     GameTextures::loadFoundry();
     setMaxResource(5);
-    setRawCountCollect(4);
+    setTeam({3, 2, 1, 1, 0}, 656);
 }

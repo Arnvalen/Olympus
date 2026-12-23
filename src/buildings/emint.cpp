@@ -14,5 +14,6 @@ eMint::eMint(GameBoard& board, const eCityId cid) :
                              eHasResourceObject::sCreate(eHasResourceObjectType::silver),
                              2, 2, 15, eResourceType::silver, cid) {
     GameTextures::loadMint();
-    setRawCountCollect(4);
+    setMaxResource(3);
+    setTeam({3, 2, 1, 1, 0}, 656);
 }
