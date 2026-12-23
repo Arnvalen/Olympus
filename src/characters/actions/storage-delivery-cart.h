@@ -16,8 +16,7 @@ public:
 
 private:
     void serializeFields(SaveArchive& ar) override;
-    bool acceptsTargetForTask(const eCartTask& task,
-                              const eThreadBuilding& target) const override;
+    eTargetFilter targetFilter() const override;
     void startResourceAction(const eCartTask& task) override;
 
     void enterStorageIdle();

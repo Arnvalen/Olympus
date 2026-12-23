@@ -77,7 +77,8 @@ void eMoveToAction::startInternal(const eTileFinal& final,
         const auto finishAction = std::make_shared<eAA_patrolFinish>(
                                   board(), this);
 
-        if(mRemoveLastTurn && !path.empty()) {
+        const bool keepLastTurn = mKeepLastTurn && *mKeepLastTurn;
+        if(mRemoveLastTurn && !keepLastTurn && !path.empty()) {
             path.erase(path.begin());
         }
         mPathLength = path.size();

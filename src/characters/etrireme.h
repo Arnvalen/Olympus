@@ -18,6 +18,9 @@ public:
 
     eTriremeAction* triremeAction() const;
 
+    // The marines standing on the deck of a Greek trireme.
+    static Overlay sMarines(const eCharacter& c, const eTileSize size);
+
     Overlay getSecondaryTexture(const eTileSize size) const override;
 
     void setSelected(const bool s) { mSelected = s; }

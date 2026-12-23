@@ -44,6 +44,7 @@
 #include "characters/eareswarrior.h"
 
 #include "characters/eenemyboat.h"
+#include "characters/actions/eenemywarshipaction.h"
 
 #include "characters/actions/eattackcityaction.h"
 #include "characters/actions/emovetoaction.h"
@@ -67,6 +68,11 @@
 
 const int boatSpawnPeriod = 825;
 const int spawnWaitDays = 14;
+const int warshipSpawnPeriod = 275;
+// Some adventures ask for 200: the others wait until there is room.
+const int maxWarshipsOnMap = 24;
+// Invaders who cannot reach anything (landed on an islet) give up after this.
+const int idleMaxDays = 180;
 
 eInvasionHandler::eInvasionHandler(GameBoard& board,
                                    const eCityId targetCity,
@@ -245,7 +251,7 @@ void eInvasionHandler::initializeSeaInvasion(
         int cavalry;
         int archers;
         f->troopsByType(infantry, cavalry, archers);
-        mAllyForcesLeft.push_back(eAllyForces{cid, nat, infantry, cavalry});
+        mAllyForcesLeft.push_back(eAllyForces{cid, nat, infantry, cavalry, archers});
         troops += infantry + cavalry + archers;
     }
 
@@ -560,10 +566,10 @@ eInvasionHandler::generateSoldiersForCity(
                 s = spawnSoldier<eAtlanteanHoplite>(mBoard, ocid, cid, tile);
                 break;
             case ePlayerSoldierType::atlanteanArcher:
-                s = spawnSoldier<ePersianHoplite>(mBoard, ocid, cid, tile);
+                s = spawnSoldier<eAtlanteanArcher>(mBoard, ocid, cid, tile);
                 break;
             case ePlayerSoldierType::atlanteanChariot:
-                s = spawnSoldier<ePersianHoplite>(mBoard, ocid, cid, tile);
+                s = spawnSoldier<eAtlanteanChariot>(mBoard, ocid, cid, tile);
                 break;
 
             case ePlayerSoldierType::amazon: {
@@ -662,7 +668,7 @@ void eInvasionHandler::extractSSFromForces(
     }
     if(atlanteanInfantry > 0) {
         ss.push_back(std::pair<ePlayerSoldierType, int>(
-            ePlayerSoldierType::atlanteanHoplite, greekInfantry));
+            ePlayerSoldierType::atlanteanHoplite, atlanteanInfantry));
     }
     if(greekCavalry > 0) {
         ss.push_back(std::pair<ePlayerSoldierType, int>(
@@ -670,7 +676,7 @@ void eInvasionHandler::extractSSFromForces(
     }
     if(atlanteanCavalry > 0) {
         ss.push_back(std::pair<ePlayerSoldierType, int>(
-            ePlayerSoldierType::atlanteanChariot, greekCavalry));
+            ePlayerSoldierType::atlanteanChariot, atlanteanCavalry));
     }
     if(greekArchers > 0) {
         ss.push_back(std::pair<ePlayerSoldierType, int>(
@@ -678,7 +684,7 @@ void eInvasionHandler::extractSSFromForces(
     }
     if(atlanteanArchers > 0) {
         ss.push_back(std::pair<ePlayerSoldierType, int>(
-            ePlayerSoldierType::atlanteanArcher, greekArchers));
+            ePlayerSoldierType::atlanteanArcher, atlanteanArchers));
     }
     if(amazons > 0) {
         ss.push_back(std::pair<ePlayerSoldierType, int>(
@@ -701,6 +707,8 @@ void eInvasionHandler::incTime(const int by) {
             b->tickCombat(by);
         }
     }
+
+    spawnWarships(by);
 
     const auto invasionDefeated = [&]() {
         tellHeroesAndGodsToGoBack();
@@ -818,9 +826,9 @@ void eInvasionHandler::incTime(const int by) {
             mWait += by;
             if(mWait < stallMaxWait) return;
             mWait = 0;
+            // Teleporting them back here would wipe their walk to the exit.
             for(const auto& b : mBanners) {
-                b->teleportSoldiersToPlaces();
-                if(b->count() > 0) b->goAbroad();
+                if(b->count() > 0) b->resumeGoAbroad();
             }
             return;
         }
@@ -872,6 +880,27 @@ for(const auto& b : mBanners) {
     const auto invadedTid = mBoard.cityIdToTeamId(mTargetCity);
     if(invadingTid == invadedTid) {
         goBack();
+        mStage = eInvasionStage::comeback;
+        return;
+    }
+
+    // Out of reach of everything: the raid is over.
+    bool striking = immortalsFighting();
+    for(const auto b : solds) {
+        for(const auto s : b->soldiers()) {
+            if(!s || s->dead()) continue;
+            const auto at = s->actionType();
+            if(at == eCharacterActionType::fight || at == eCharacterActionType::fight2) {
+                striking = true;
+                break;
+            }
+        }
+        if(striking) break;
+    }
+    mIdleTime = striking ? 0 : mIdleTime + by;
+    if(mIdleTime > idleMaxDays*Numbers::sDayLength && mBoard.palace(mTargetCity)) {
+        goBack();
+        mFireRaidOverOnExit = true;
         mStage = eInvasionStage::comeback;
         return;
     }
@@ -976,6 +1005,7 @@ void eInvasionHandler::serialize(SaveArchive& ar) {
     ar.field("wait", mWait);
     ar.field("stallTime", mStallTime, 0);
     ar.field("lastSs", mLastSs, -1);
+    ar.field("idleTime", mIdleTime, 0);
     ar.gameEventField("event", &mBoard, mEvent);
     if(ar.reading()) {
         ar.addPostFunc([this]() {
@@ -999,6 +1029,15 @@ void eInvasionHandler::serialize(SaveArchive& ar) {
             itemAr.field("count", s.second);
         });
 
+    ar.arrayField("allyForcesLeft", mAllyForcesLeft,
+        [](SaveArchive& itemAr, eAllyForces& f) {
+            itemAr.field("city", f.fCid);
+            itemAr.field("nationality", f.fNat);
+            itemAr.field("infantry", f.fInfantryLeft);
+            itemAr.field("cavalry", f.fCavalryLeft);
+            itemAr.field("archers", f.fArchersLeft);
+        });
+
     ar.field("aresLeft", mAresLeft);
 
     ar.arrayField("heroesLeft", mHeroesLeft,
@@ -1009,6 +1048,9 @@ void eInvasionHandler::serialize(SaveArchive& ar) {
     ar.tileField("boatsTile", mBoard, mBoatsTile);
     ar.tileField("disembarkTile", mBoard, mDisembarkTile);
     ar.field("boatsLeft", mBoatsLeft);
+    ar.field("warshipsLeft", mWarshipsLeft, 0);
+    ar.field("warshipId", mWarshipId, 0);
+    ar.field("warshipWait", mWarshipWait, 0);
 
     ar.arrayField("boats", mBoats,
         [this](SaveArchive& itemAr, stdptr<eCharacter>& b) {
@@ -1067,11 +1109,59 @@ void eInvasionHandler::initializeBoats(eTile* const tile, const int troops) {
     mWait = boatSpawnPeriod;
 }
 
+eCityId eInvasionHandler::attackerCityId() const {
+    return mCity ? mCity->cityId() : eCityId::neutralAggresive;
+}
+
+// Places in open water around the landing point, three tiles apart.
+eTile* eInvasionHandler::warshipPost(const int id) const {
+    std::vector<eTile*> posts;
+    const int cx = mDisembarkTile->x();
+    const int cy = mDisembarkTile->y();
+    for(int r = 3; r <= 15 && int(posts.size()) <= id; r += 3) {
+        for(int dx = -r; dx <= r; dx += 3) {
+            for(int dy = -r; dy <= r; dy += 3) {
+                if(std::max(std::abs(dx), std::abs(dy)) != r) continue;
+                const auto t = mBoard.tile(cx + dx, cy + dy);
+                if(t && t->hasDeepWater()) posts.push_back(t);
+            }
+        }
+    }
+    if(posts.empty()) return mDisembarkTile;
+    return posts[id % posts.size()];
+}
+
+void eInvasionHandler::spawnWarships(const int by) {
+    if(mWarshipsLeft <= 0 || !mCity || !mBoatsTile || !mDisembarkTile) return;
+    if(mStage != eInvasionStage::arrive && mStage != eInvasionStage::active) return;
+    mWarshipWait -= by;
+    if(mWarshipWait > 0) return;
+    mWarshipWait = warshipSpawnPeriod;
+    const auto cid = attackerCityId();
+    int present = 0;
+    for(const auto c : mBoard.characters()) {
+        if(c->type() == eCharacterType::enemyWarship && !c->dead() &&
+           c->cityId() == cid) present++;
+    }
+    if(present >= maxWarshipsOnMap) return;
+    mWarshipsLeft--;
+    const auto b = e::make_shared<eEnemyWarship>(mBoard);
+    b->setCityId(cid);
+    b->setNationality(mCity->nationality());
+    b->setOnCityId(mBoatsTile->cityId());
+    b->changeTile(mBoatsTile);
+    b->setActionType(eCharacterActionType::stand);
+    const auto a = e::make_shared<eEnemyWarshipAction>(b.get());
+    a->setTiles(warshipPost(mWarshipId++), mBoatsTile);
+    b->setAction(a);
+}
+
 void eInvasionHandler::spawnBoat() {
     const auto cid = mCity->cityId();
     const auto ocid = mBoatsTile->cityId();
     const auto b = e::make_shared<eEnemyBoat>(mBoard);
     b->setCityId(cid);
+    b->setNationality(mCity->nationality());
     b->setOnCityId(ocid);
     b->changeTile(mBoatsTile);
     const auto a = e::make_shared<eMoveToAction>(b.get());

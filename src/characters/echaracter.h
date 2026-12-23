@@ -97,6 +97,7 @@ public:
     ePlayerId playerId() const;
     eTeamId teamId() const;
     int seedId() const { return mSeedId; }
+    friend class eTrireme; // sMarines() draws the crew of any warship
 protected:
     std::shared_ptr<Texture> getTexture(
             const TextureCollection* const coll,

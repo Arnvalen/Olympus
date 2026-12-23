@@ -332,8 +332,45 @@ void CartTransporterAction::findTarget(const std::vector<eCartTask>& tasks,
         });
     const auto preferGets = std::make_shared<bool>(preferGetsFirst && homeEmpties);
 
+    // The search runs on a worker thread while the game goes on (and may even
+    // delete this cart): it only gets copies of what it needs from the board.
+    const auto vendor = dynamic_cast<eVendor*>(mBuilding.get());
+    const bool skipTradePosts = vendor && vendor->agora() &&
+                                !board().agorasTakeFromTradingPosts();
+    const bool storageHome = homeStorage;
+    const auto filter = targetFilter();
+    struct eReserved { SDL_Rect fRect; eResourceType fRes; int fCount; };
+    std::vector<eReserved> reservations;
+    std::vector<std::pair<eCityId, eResourceType>> stockpiled;
+    for(const auto cid : board().citiesOnBoard()) {
+        const auto city = board().boardCityWithId(cid);
+        if(!city) continue;
+        for(const auto& task : tasks) {
+            if(task.fType == eCartActionType::get) {
+                if(city->isStockpiled(task.fResource)) {
+                    stockpiled.push_back({cid, task.fResource});
+                }
+                continue;
+            }
+            // stock other yard carts are already bringing
+            for(const auto y : city->storBuildings()) {
+                if(!y) continue;
+                for(int i = 0; i < eStorageBuilding::sMaxCarts; i++) {
+                    const auto cart = y->cart(i);
+                    if(!cart || !cart->hasResource()) continue;
+                    if(cart->resType() != task.fResource) continue;
+                    const auto act = dynamic_cast<CartTransporterAction*>(cart->action());
+                    const auto target = act ? act->target() : nullptr;
+                    if(!target || target->cityId() != cid) continue;
+                    reservations.push_back({target->tileRect(), task.fResource,
+                                            cart->resCount()});
+                }
+            }
+        }
+    }
+
     // 2. Check each tile for valid target buildings
-    const auto finalTile = [this, buildingRect, bType, ttask, tasks, bx, by,
+    const auto finalTile = [skipTradePosts, storageHome, filter, reservations, stockpiled, buildingRect, bType, ttask, tasks, bx, by,
                             preferGranary, preferEmpty, preferGets, hasAvoided, avoidedRect]
                            (eThreadTile* const t) {
         // 2.1 Skip tiles without buildings
@@ -374,21 +411,18 @@ void CartTransporterAction::findTarget(const std::vector<eCartTask>& tasks,
 
         // 2.4 Skip trading posts for agora vendors when setting disabled
         if(ub.type() == eBuildingType::tradePost) {
-            if(!board().agorasTakeFromTradingPosts()) {
-                const auto v = dynamic_cast<eVendor*>(mBuilding.get());
-                if(v && v->agora()) return false;
-            }
+            if(skipTradePosts) return false;
         }
 
         // 2.5 Check if building can fulfill any cart tasks
         for(const auto& task : tasks) {
             const auto res = task.fResource;
             bool found = false;
-            if(!acceptsTargetForTask(task, ub)) continue;
+            if(!filter(storageHome, task, ub)) continue;
 
             if(task.fType == eCartActionType::get) {
-                const auto city = board().boardCityWithId(t->cityId());
-                if(city && city->isStockpiled(res)) continue;
+                const std::pair<eCityId, eResourceType> key{t->cityId(), res};
+                if(std::find(stockpiled.begin(), stockpiled.end(), key) != stockpiled.end()) continue;
                 if(ub.resourceHas(res)) found = true;
             } else { // give
                 if(ub.empties(res)) continue;
@@ -400,10 +434,11 @@ void CartTransporterAction::findTarget(const std::vector<eCartTask>& tasks,
                 int space = ub.resourceSpaceLeft(res);
                 if(task.fType == eCartActionType::deliver) {
                     // subtract stock other yard carts already heading here
-                    const auto realB = board().buildingAt(t->x(), t->y());
-                    const int reserved = eStorageBuilding::incomingReservedFor(
-                        realB, res, board(), t->cityId());
-                    space -= reserved;
+                    const SDL_Point p{t->x(), t->y()};
+                    for(size_t i = 0; i < reservations.size(); i++) {
+                        const auto& rv = reservations[i];
+                        if(rv.fRes == res && SDL_PointInRect(&p, &rv.fRect)) space -= rv.fCount;
+                    }
                     if(space <= 0) continue;
                 }
                 int mc = (task.fType == eCartActionType::get) ?
@@ -634,10 +669,10 @@ void CartTransporterAction::finishResourceAction(const eCartTask& task) {
     }
 }
 
-bool CartTransporterAction::acceptsTargetForTask(
+static bool acceptsTarget(
+        const bool storageHome,
         const eCartTask& task,
-        const eThreadBuilding& target) const {
-    const bool storageHome = dynamic_cast<eStorageBuilding*>(mBuilding.get());
+        const eThreadBuilding& target) {
     const auto targetType = target.type();
     const bool storageTarget = targetType == eBuildingType::warehouse ||
                                targetType == eBuildingType::granary;
@@ -649,6 +684,10 @@ bool CartTransporterAction::acceptsTargetForTask(
        task.fType == eCartActionType::deliver &&
        targetType == eBuildingType::tradePost) return false;
     return true;
+}
+
+CartTransporterAction::eTargetFilter CartTransporterAction::targetFilter() const {
+    return acceptsTarget;
 }
 
 void CartTransporterAction::serializeFields(SaveArchive& ar) {

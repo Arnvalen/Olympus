@@ -35,6 +35,8 @@ std::shared_ptr<Texture> eBoatBase::getTexture(const eTileSize size) const {
     const auto a = actionType();
     switch(a) {
     case eCharacterActionType::stand:
+    case eCharacterActionType::fight: // the crew is drawn over the hull
+    case eCharacterActionType::fight2:
         return charTexs.fStand.getTexture(oid);
     case eCharacterActionType::carry:
     case eCharacterActionType::walk:
@@ -49,4 +51,8 @@ std::shared_ptr<Texture> eBoatBase::getTexture(const eTileSize size) const {
     }
 
     return boatTexture(*this, coll, wrap);
+}
+
+void eBoatBase::setCharTexs(const eCharTexs& texs) {
+    mCharTexs = texs;
 }

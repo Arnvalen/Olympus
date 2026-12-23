@@ -214,9 +214,9 @@ void PopulationDataWidget::paintEvent(ePainter& p) {
             std::string ilrtxt2;
             std::string ilrtxt3;
             if(war) {
-                ilrtxt1 = "The threat of";
-                ilrtxt2 = "war scares";
-                ilrtxt3 = "immigrants";
+                ilrtxt1 = "La menace de";
+                ilrtxt2 = "guerre effraie";
+                ilrtxt3 = "les immigrants";
             } else if(v <= 0) {
                 ilrtxt1 = Language::zeusText(55, 13); // lack of housing vacancies
             } else if(limit == eImmigrationLimitedBy::lowWages) {

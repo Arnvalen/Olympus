@@ -23,7 +23,8 @@ class SgReader {
 public:
     // Passthrough decode by eZeus texture path. Returns a freshly allocated
     // RGBA32 surface (caller owns), or nullptr when no SG source exists.
-    static SDL_Surface* load(const std::string& path);
+    // *hdScale receives the texels per logical pixel (see HdPack).
+    static SDL_Surface* load(const std::string& path, int* const hdScale);
 
     // Composite strip builder. Decodes the textureTemplates/<name> record range
     // and blits each record into a strip surface at the spriteData rect for the
@@ -33,7 +34,8 @@ public:
     static SDL_Surface* loadComposite(const std::string& name,
                                       const int tileH,
                                       const int texId,
-                                      const std::vector<eSpriteData>& sds);
+                                      const std::vector<eSpriteData>& sds,
+                                      int* const hdScale);
 };
 
 #endif // SG_READER_H

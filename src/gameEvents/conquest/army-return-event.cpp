@@ -42,6 +42,11 @@ void returnTriremeBanner(GameBoard& board,
         return;
     }
 
+    if(banner.count() <= 0) {
+        wharf->triremeLost();
+        board.unregisterSoldierBanner(banner.ref<SoldierBanner>());
+        return;
+    }
     banner.backFromAbroad(wait);
     wharf->triremeCameBack();
 }

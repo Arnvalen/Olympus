@@ -71,7 +71,7 @@ void eLoadGame::intialize(const std::string& title,
     deleteB->setUnderline(false);
     deleteB->setFontSizeXS();
     deleteB->setLightFontColor();
-    deleteB->setText("Delete");
+    deleteB->setText("Supprimer");
     deleteB->setTextAlignment(Alignment::center);
     deleteB->fitContent();
     deleteB->setWidth(8*p);
@@ -89,8 +89,8 @@ void eLoadGame::intialize(const std::string& title,
             mLineEdit->setText("");
             rebuildFileList();
         };
-        std::string msg = "Delete '" + name + "'?";
-        q->initialize("Confirm Delete", msg, acceptA, nullptr);
+        std::string msg = "Supprimer « " + name + " » ?";
+        q->initialize("Confirmer", msg, acceptA, nullptr);
         window()->execDialog(q);
         q->align(Alignment::center);
     });

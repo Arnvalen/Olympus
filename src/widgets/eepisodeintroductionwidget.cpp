@@ -131,7 +131,7 @@ void eEpisodeIntroductionWidget::initialize(
                 complete->setRenderBg(true);
                 complete->setPaddingXS();
                 complete->setFontSizeS();
-                complete->setText("Complete");
+                complete->setText("Terminé");
                 complete->fitContent();
                 complete->setPressAction([board, g, complete,
                                           checkBox, ctexs, proceedA]() {

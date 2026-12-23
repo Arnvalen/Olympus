@@ -7,11 +7,12 @@ std::shared_ptr<Texture> BinaryImageLoader::load(SDL_Renderer* const r,
     // Sprites are decoded live from the player's own DATA/*.sg3 + *.555 - the old
     // loose textures/<zoom>/ PNG override is no longer used. SgReader prints the
     // specific failure reason on miss.
-    const auto surf = SgReader::load(path);
+    int hdScale = 1;
+    const auto surf = SgReader::load(path, &hdScale);
     if(!surf) return nullptr;
 
     const auto tex = std::make_shared<Texture>();
-    tex->load(r, surf); // takes ownership of surf (frees it)
+    tex->load(r, surf, hdScale); // takes ownership of surf (frees it)
 
     return tex;
 }

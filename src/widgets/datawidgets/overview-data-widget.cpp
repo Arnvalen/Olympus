@@ -82,11 +82,27 @@ public:
     }
 
     void setText(const std::string& txt) {
+        const auto& title = mTitleLabel->text();
+        if(txt == mFitText && title == mFitTitle) return;
+        mFitText = txt;
+        mFitTitle = title;
+        mTitleLabel->setFontSizeXS();
+        mTitleLabel->fitContent();
+        mValueLabel->setFontSizeXS();
         mValueLabel->setText(txt);
         mValueLabel->fitContent();
+        // Longer words (French, German...) would run into each other.
+        if(mTitleLabel->width() + mValueLabel->width() > width()) {
+            mTitleLabel->setFontSizeXXS();
+            mTitleLabel->fitContent();
+            mValueLabel->setFontSizeXXS();
+            mValueLabel->fitContent();
+        }
         mValueLabel->align(Alignment::right);
     }
 private:
+    std::string mFitText;
+    std::string mFitTitle;
     eLabel* mTitleLabel = nullptr;
     eLabel* mValueLabel = nullptr;
 };

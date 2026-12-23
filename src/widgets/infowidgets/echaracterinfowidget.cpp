@@ -241,6 +241,8 @@ std::shared_ptr<Texture> gCharPortrait(
         return zp.getTexture(55);
 
     case eCharacterType::trireme:
+    case eCharacterType::enemyWarship:
+    case eCharacterType::enemyBoat:
         return zp.getTexture(57);
     case eCharacterType::artisan:
         return zp.getTexture(58);
@@ -602,6 +604,10 @@ std::string gCharOccupation(
 
     case eCharacterType::trireme:
         return Language::zeusText(64, 57);
+    case eCharacterType::enemyWarship:
+        return Language::text("enemy_warship");
+    case eCharacterType::enemyBoat:
+        return Language::text("enemy_transport");
     case eCharacterType::artisan:
         return Language::zeusText(64, 58);
     case eCharacterType::wolf:
@@ -2018,13 +2024,13 @@ eCharMessage gCharMessage(eCharacter *const c)
         if (const auto sa = dynamic_cast<eSettlerAction *>(c->action()))
         {
             const int n = sa->nPeople();
-            result.fText += "\n\nGroup size: " + std::to_string(n);
+            result.fText += "\n\nTaille du groupe : " + std::to_string(n);
         }
     }
 
     {
         const int hp = static_cast<int>(c->hp());
-        result.fText += "\n\nHP: " + std::to_string(hp);
+        result.fText += "\n\nPoints de vie : " + std::to_string(hp);
     }
 
     return result;

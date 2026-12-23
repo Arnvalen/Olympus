@@ -6,6 +6,7 @@
 
 #include "eterraineditmenu.h"
 
+#include "buildings/sanctuaries/sanctuary.h"
 #include "buildings/allbuildings.h"
 #include "buildings/eruins.h"
 
@@ -355,6 +356,149 @@ bool GameWidget::buildStampAgora(const std::vector<eTile*>& tiles,
 
 bool GameWidget::buildMouseRelease() {
     return buildModeAt(mGm->mode(), mHoverTX, mHoverTY, mPressedTX, mPressedTY);
+}
+
+void GameWidget::buildStampForDev(const std::string& path) {
+    if(!mStampTool->setTemplate("dev", path)) return;
+    const auto t = viewedTile();
+    if(!t) return;
+    const int x = t->x();
+    const int y = t->y() - 14;
+    buildModeAt(eBuildingMode::stamp, x, y, x, y);
+    buildModeAt(eBuildingMode::palace, x - 9, y + 6, x - 9, y + 6);
+    buildModeAt(eBuildingMode::templeZeus, x - 9, y + 18, x - 9, y + 18);
+}
+
+std::string GameWidget::buildCityForDev(const std::string& stamp, const int blocks,
+                                        const std::string& army) {
+    const auto cid = mViewedCityId;
+    const auto pid = mBoard->personPlayer();
+    const auto center = viewedTile();
+    if(!center || !mStampTool->setTemplate("dev", stamp)) return "no stamp";
+    std::vector<eTile*> tiles;
+    mBoard->iterateOverAllTiles([&](eTile* const t) { tiles.push_back(t); });
+    const auto dist = [center](eTile* const t) {
+        const int dx = t->x() - center->x(), dy = t->y() - center->y();
+        return dx*dx + dy*dy;
+    };
+    std::sort(tiles.begin(), tiles.end(), [&](eTile* const a, eTile* const b) {
+        return dist(a) < dist(b);
+    });
+    // Calls build with the corner nearest to the center where w x h is free.
+    const auto place = [&](const int w, const int h, const std::function<void(int, int)>& build) {
+        for(const auto t : tiles) {
+            const int x = t->x() - w/2, y = t->y() - h/2;
+            if(!mBoard->canBuildBase(x, x + w, y, y + h, false, cid, pid)) continue; // no trees
+            build(x, y);
+            return true;
+        }
+        return false;
+    };
+    const auto one = [this](const eBuildingMode m, const int x, const int y) {
+        buildModeAt(m, x, y, x, y);
+    };
+    place(15, 12, [&](const int x, const int y) {
+        one(eBuildingMode::palace, x + 5, y + 6);
+        for(int i = 2; i <= 12; i++) {
+            one(eBuildingMode::road, x + i, y + 2);
+            one(eBuildingMode::road, x + i, y + 9);
+        }
+        for(int j = 3; j <= 8; j++) {
+            one(eBuildingMode::road, x + 2, y + j);
+            one(eBuildingMode::road, x + 12, y + j);
+        }
+        one(eBuildingMode::maintenanceOffice, x, y + 4);
+        one(eBuildingMode::maintenanceOffice, x + 13, y + 7);
+        one(eBuildingMode::watchpost, x, y + 8);
+        one(eBuildingMode::taxOffice, x + 13, y + 4);
+    });
+    if(army == "amazon" || army == "ares") {
+        const auto type = army == "ares" ? eBuildingType::templeAres : eBuildingType::templeArtemis;
+        const auto h = eSanctBlueprints::sSanctuaryBlueprint(type, 0);
+        place(h->fW + 4, h->fH + 4, [&](const int x, const int y) {
+            mBoard->buildSanctuary(x + 2, x + 2 + h->fW, y + 2, y + 2 + h->fH, type, 0, cid, pid, false);
+        });
+        const auto all = mBoard->buildings(); // what the artisans would do
+        for(const auto b : all) {
+            if(const auto s = dynamic_cast<eSanctBuilding*>(b)) while(s->incProgress()) {}
+        }
+    }
+    if(army == "navy") {
+        for(const auto t : tiles) {
+            if(mBoard->buildings(cid, eBuildingType::triremeWharf).size() >= 6) break;
+            bool apart = true; // leave room for the ships
+            for(const auto b : mBoard->buildings(cid, eBuildingType::triremeWharf)) {
+                const auto bt = b->centerTile();
+                if(std::abs(bt->x() - t->x()) < 6 && std::abs(bt->y() - t->y()) < 6) apart = false;
+            }
+            eDiagonalOrientation o;
+            if(apart && canBuildTriremeWharf(t->x(), t->y(), o)) one(eBuildingMode::triremeWharf, t->x(), t->y());
+        }
+    }
+    // The rich quarter: two rows of estates on one road, gardens around.
+    const int eliteRows = 6;
+    const int w = 6 + 5*eliteRows, h = 15;
+    const bool elite = place(w, h + 8, [&](const int x, const int y0) {
+        for(int i = 0; i + 4 <= w; i += 4) {
+            const auto m = i % 8 ? eBuildingMode::fishPond : eBuildingMode::stoneCircle;
+            one(m, x + i + 1, y0 + 2);
+            one(m, x + i + 1, y0 + h + 4 + 2);
+        }
+        const int y = y0 + 4;
+        for(int i = 0; i < w; i++) one(eBuildingMode::road, x + i, y + 7);
+        one(eBuildingMode::maintenanceOffice, x, y + 6);
+        one(eBuildingMode::maintenanceOffice, x + w - 2, y + 9);
+        one(eBuildingMode::watchpost, x, y + 9);
+        one(eBuildingMode::taxOffice, x + w - 2, y + 6);
+        for(int i = 0; i < eliteRows; i++) {
+            one(eBuildingMode::eliteHousing, x + 3 + 5*i, y + 3 + 1);
+            one(eBuildingMode::eliteHousing, x + 3 + 5*i, y + 8 + 1);
+        }
+        for(int i = 0; i < w; i++) for(int j = 0; j < h; j++) {
+            const auto t = mBoard->tile(x + i, y + j);
+            if(t && !t->underBuilding()) one(eBuildingMode::tallObelisk, x + i, y + j);
+        }
+    });
+    int minX = 0, minY = 0, maxX = 0, maxY = 0;
+    for(const auto& e : mStampTool->transformedBlueprint()) {
+        minX = std::min(minX, e.dx - 3); minY = std::min(minY, e.dy - 3);
+        maxX = std::max(maxX, e.dx + 4); maxY = std::max(maxY, e.dy + 4);
+    }
+    int built = 0, works = 0;
+    for(int i = 0; i < blocks; i++) {
+        built += place(maxX - minX, maxY - minY, [&](const int x, const int y) {
+            one(eBuildingMode::stamp, x - minX, y - minY);
+        });
+        // jobs for the block, on the edge of the city
+        for(int n = 0; n < 2; n++) works += place(17, 8, [&](const int x, const int y) {
+            for(int k = 0; k < 17; k++) one(eBuildingMode::road, x + k, y + 3);
+            for(int k = 0; k < 8; k++) {
+                one(k % 2 ? eBuildingMode::armory : eBuildingMode::artisansGuild, x + 2*k, y + 2);
+                one(k % 2 ? eBuildingMode::olivePress : eBuildingMode::warehouse, x + 2*k, y + 5);
+            }
+            one(eBuildingMode::maintenanceOffice, x, y + 7);
+            one(eBuildingMode::watchpost, x + 3, y + 7);
+            one(eBuildingMode::granary, x + 6, y + 7);
+        });
+    }
+    int counts[3] = {};
+    for(const auto b : mBoard->buildings()) {
+        counts[0] += b->type() == eBuildingType::commonHouse;
+        counts[1] += b->type() == eBuildingType::eliteHousing;
+        counts[2] += b->type() == eBuildingType::granary;
+    }
+    return "built: palace " + std::to_string(mBoard->hasPalace(cid)) + ", rich quarter " + std::to_string(elite) +
+           ", blocks " + std::to_string(built) + ", workshops " + std::to_string(works) +
+           ", houses " + std::to_string(counts[0]) + ", elite " + std::to_string(counts[1]) +
+           ", granaries " + std::to_string(counts[2]) +
+           ", wharves " + std::to_string(mBoard->buildings(cid, eBuildingType::triremeWharf).size()) +
+           ", temple finished " + std::to_string([&]() {
+               for(const auto b : mBoard->buildings()) {
+                   const auto m = dynamic_cast<eSanctuary*>(b);
+                   if(m) return int(m->finished());
+               }
+               return -1;
+           }());
 }
 
 bool GameWidget::buildModeAt(const eBuildingMode mode,

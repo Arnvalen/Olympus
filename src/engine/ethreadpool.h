@@ -35,7 +35,7 @@ private:
     GameBoard& mBoard;
 
     bool mInterrupted = false;
-    bool mQuit = false;
+    std::atomic<bool> mQuit = false;
 
     std::mutex mFinishedTasksMutex;
     std::vector<eTask*> mFinishedTasks;

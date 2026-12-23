@@ -352,6 +352,8 @@ public:
     void loadTriremeOverlay();
     bool fEnemyBoatLoaded = false;
     void loadEnemyBoat();
+    bool fEnemyTriremeLoaded = false;
+    void loadEnemyTrireme();
     bool fDeerLoaded = false;
     void loadDeer();
     bool fGreekHopliteLoaded = false;
@@ -630,7 +632,9 @@ public:
     std::vector<TextureCollection> fTriremeOverlay;
     std::vector<TextureCollection> fTriremeFightOverlay;
     std::vector<TextureCollection> fTriremeDieOverlay;
-    TradeBoatTextures fEnemyBoat;
+    TradeBoatTextures fEnemyBoat; // "Gen_Warship"
+    TradeBoatTextures fEnemyTransport; // "Gen_Transport"
+    TradeBoatTextures fEnemyTrireme; // "greek_trireme"
 
     FightingCharacterTextures fDisgruntled;
     FightingCharacterTextures fSick;

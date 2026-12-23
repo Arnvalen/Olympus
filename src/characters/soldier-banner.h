@@ -74,6 +74,8 @@ public:
     void goHome();
     void backFromHome();
     void goAbroad();
+    // Re-issue the walk to soldiers who are leaving but lost their order.
+    void resumeGoAbroad();
     void backFromAbroad(int& wait);
     void callSoldiers();
 

@@ -889,6 +889,7 @@ void readEpisodeEvents(eEpisode& ep, ZeusFile& file,
 
             ee->setMinCount(amountMin);
             ee->setMaxCount(amountMax);
+            if(godMonsterHeroId != 0xFFFF) ee->setWarships(godMonsterHeroId);
 
             ee->setMinPointId(cityMin);
             ee->setMaxPointId(cityMax);

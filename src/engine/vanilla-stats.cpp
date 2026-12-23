@@ -1,5 +1,7 @@
 #include "vanilla-stats.h"
 
+#include "characters/eamazon.h"
+#include "characters/eenemyboat.h"
 #include "characters/echaracterbase.h"
 #include "engine/game-board.h"
 #include "engine/difficulty.h"
@@ -23,7 +25,6 @@ const char* figureName(const eCharacterType type) {
     case eCharacterType::chariotPoseidon:
         return "Horseman/Chariot";
     case eCharacterType::trireme:
-    case eCharacterType::enemyBoat:
         return "Trireme";
     case eCharacterType::wolf:
         return "Wolf";
@@ -155,8 +156,73 @@ const char* figureName(const eCharacterType type) {
     }
 }
 
-int greekEnemyFigureId(const eCharacterType type) {
-    switch(type) {
+// Row of the "ALL ENEMIES" table in Figure_model_*.txt. Without a row a soldier
+// keeps the placeholder numbers of its class (attack 0.5): weaker than any
+// armor, so its blows do nothing at all.
+// Six rows per nation: infantry, archers, cavalry, warship, transport, blank.
+int nationShipRow(const eNationality n) {
+    switch(n) {
+    case eNationality::trojan: return 9;
+    case eNationality::persian: return 15;
+    case eNationality::centaur: return 21;
+    case eNationality::amazon: return 27;
+    case eNationality::egyptian: return 33;
+    case eNationality::mayan: return 39;
+    case eNationality::phoenician: return 45;
+    case eNationality::oceanid: return 51;
+    case eNationality::atlantean: return 57;
+    default: return 3; // Greek
+    }
+}
+
+int enemyFigureId(const eCharacterBase& c) {
+    switch(c.type()) {
+    case eCharacterType::trojanHoplite:
+        return 6;
+    case eCharacterType::trojanSpearthrower:
+        return 7;
+    case eCharacterType::trojanHorseman:
+        return 8;
+    case eCharacterType::persianHoplite:
+        return 12;
+    case eCharacterType::persianArcher:
+        return 13;
+    case eCharacterType::persianHorseman:
+        return 14;
+    case eCharacterType::centaurHorseman: // "Centaur Swordsman"
+        return 18;
+    case eCharacterType::centaurArcher:
+        return 19;
+    case eCharacterType::amazon: {
+        const auto a = dynamic_cast<const eAmazon*>(&c);
+        return a && a->isArcher() ? 25 : 24;
+    }
+    case eCharacterType::egyptianHoplite:
+        return 30;
+    case eCharacterType::egyptianArcher:
+        return 31;
+    case eCharacterType::egyptianChariot:
+        return 32;
+    case eCharacterType::mayanHoplite:
+        return 36;
+    case eCharacterType::mayanArcher:
+        return 37;
+    case eCharacterType::phoenicianArcher:
+        return 43;
+    case eCharacterType::phoenicianHorseman:
+        return 44;
+    case eCharacterType::oceanidHoplite:
+        return 48;
+    case eCharacterType::oceanidSpearthrower:
+        return 49;
+    case eCharacterType::atlanteanHoplite:
+        return 54;
+    case eCharacterType::atlanteanArcher:
+        return 55;
+    case eCharacterType::atlanteanChariot:
+        return 56;
+    case eCharacterType::aresWarrior:
+        return 60;
     case eCharacterType::rockThrower:
     case eCharacterType::greekRockThrower:
         return 1;
@@ -167,6 +233,12 @@ int greekEnemyFigureId(const eCharacterType type) {
     case eCharacterType::horseman:
     case eCharacterType::greekHorseman:
         return 2;
+    case eCharacterType::enemyWarship:
+    case eCharacterType::enemyBoat: {
+        const auto s = dynamic_cast<const eEnemyShip*>(&c);
+        const int row = nationShipRow(s ? s->nationality() : eNationality::greek);
+        return c.type() == eCharacterType::enemyWarship ? row : row + 1;
+    }
     case eCharacterType::trireme:
         return 3;
     default:
@@ -176,8 +248,8 @@ int greekEnemyFigureId(const eCharacterType type) {
 
 void apply(eCharacterBase& c, const Difficulty d, const bool isPlayer) {
     const char* name = figureName(c.type());
-    const int greekId = greekEnemyFigureId(c.type());
-    if(!name && greekId < 0) return;
+    const int enemyId = enemyFigureId(c);
+    if(!name && enemyId < 0) return;
     const auto& md = ModelData::instance();
     if(!md.loaded()) return;
 
@@ -185,9 +257,9 @@ void apply(eCharacterBase& c, const Difficulty d, const bool isPlayer) {
     const FigureStats* fallback = nullptr;
     if(isPlayer && name) {
         primary = md.figure(d, name);
-        if(greekId >= 0) fallback = md.enemyFigure(d, greekId);
-    } else if(greekId >= 0) {
-        primary = md.enemyFigure(d, greekId);
+        if(enemyId >= 0) fallback = md.enemyFigure(d, enemyId);
+    } else if(enemyId >= 0) {
+        primary = md.enemyFigure(d, enemyId);
     } else {
         primary = md.figure(d, name);
     }

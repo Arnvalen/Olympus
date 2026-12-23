@@ -403,6 +403,8 @@ void GameTextures::loadEnemyBoat() {
     loadTexture([](const int i) {
         auto& c = sCharacterTextures[i];
         c.loadEnemyBoat();
+        c.loadEnemyTrireme();
+        c.loadTriremeOverlay();
     });
 }
 
@@ -2336,17 +2338,17 @@ bool GameTextures::initialize(SDL_Renderer* const r) {
 
     gGameLoaders.emplace_back([](std::string& text) {
         sTerrainTextures[0].load();
-        text = "Loading terrain textures...";
+        text = "Chargement du terrain...";
     }, 0);
 
     gGameLoaders.emplace_back([](std::string& text) {
         sBuildingTextures[0].load();
-        text = "Loading building textures...";
+        text = "Chargement des bâtiments...";
     }, 0);
 
     gMenuLoaders.emplace_back([](std::string& text) {
         sInterfaceTextures[0].load();
-        text = "Loading interface textures...";
+        text = "Chargement de l'interface...";
     }, 0);
 
     sInitialized = true;

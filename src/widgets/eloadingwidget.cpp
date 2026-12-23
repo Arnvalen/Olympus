@@ -6,6 +6,8 @@
 
 #include "rand.h"
 
+#include <algorithm>
+
 eLoadingWidget::eLoadingWidget(const int size,
                                const eLoader& loader,
                                MainWindow* const window,
@@ -22,12 +24,12 @@ void eLoadingWidget::initialize() {
     }
 
     if(mUseTextures) {
-        const auto label = new eFramedLabel("Waiting...", window());
+        const auto label = new eFramedLabel("Patientez...", window());
         mLabelW = label;
         mLabel = label;
         mLabel->setLightFontColor();
     } else {
-        const auto label = new eLabel("Waiting...", window());
+        const auto label = new eLabel("Patientez...", window());
         mLabelW = label;
         mLabel = label;
     }
@@ -85,6 +87,10 @@ void eLoadingWidget::setLoadImage(const int id) {
         tex = texs.fLoadImage12;
     }
     mImageLabel->setTexture(tex);
+    if(tex && tex->width() > 0 && tex->height() > 0) { // full height, as on the original 800x600 screen
+        mImageLabel->setTextureDrawScale(std::min(double(width())/tex->width(),
+                                                  double(height())/tex->height()));
+    }
     mImageLabel->fitContent();
     mImageLabel->align(Alignment::center);
 }

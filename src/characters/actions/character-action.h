@@ -83,7 +83,9 @@ enum class eCharActionType {
     storageDeliveryCartAction = 54,
 
     godMinionAction       = 55,
-    priestSacrificeAction = 56
+    priestSacrificeAction = 56,
+
+    enemyWarshipAction    = 57
 };
 
 class eCharacterAction : public eStdSelfRef {

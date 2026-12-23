@@ -19,6 +19,11 @@ void SpriteLoader::buildSpriteAtlas() {
     int maxSize = std::min(info.max_texture_width, info.max_texture_height);
     if(maxSize <= 0) maxSize = 4096;
     maxSize = std::min(maxSize, 8192);
+    int hd = 1;
+    for(const auto& pair : mTexs) {
+        if(pair.second) hd = std::max(hd, pair.second->hdScale());
+    }
+    maxSize /= hd; // the sizes below are logical
 
     struct Entry {
         std::shared_ptr<Texture> fTex;
@@ -53,11 +58,11 @@ void SpriteLoader::buildSpriteAtlas() {
         area += int64_t(w) * h;
     }
     if(entries.size() < 2 || atlasW <= 0 || atlasH <= 0) return;
-    if(area > 8192ll * 8192ll) return;
+    if(area * hd * hd > 8192ll * 8192ll) return;
 
     const auto atlas = std::make_shared<Texture>();
-    if(!atlas->create(mRenderer, atlasW, atlasH)) return;
-    if(mLinear) SDL_SetTextureScaleMode(atlas->tex(), SDL_ScaleModeLinear);
+    if(!atlas->create(mRenderer, atlasW, atlasH, hd)) return;
+    if(mLinear || hd > 1) SDL_SetTextureScaleMode(atlas->tex(), SDL_ScaleModeLinear);
 
     const auto prevTarget = SDL_GetRenderTarget(mRenderer);
     SDL_BlendMode prevBlendMode;
@@ -68,7 +73,9 @@ void SpriteLoader::buildSpriteAtlas() {
     SDL_RenderClear(mRenderer);
     SDL_SetRenderDrawBlendMode(mRenderer, prevBlendMode);
     for(const auto& e : entries) {
-        SDL_RenderCopy(mRenderer, e.fTex->tex(), nullptr, &e.fDst);
+        const SDL_Rect texDst{e.fDst.x * hd, e.fDst.y * hd,
+                              e.fDst.w * hd, e.fDst.h * hd};
+        SDL_RenderCopy(mRenderer, e.fTex->tex(), nullptr, &texDst);
     }
     SDL_SetRenderTarget(mRenderer, prevTarget);
     SDL_SetRenderDrawBlendMode(mRenderer, prevBlendMode);
@@ -248,11 +255,13 @@ void SpriteLoader::loadTex(const int i) {
         if(!tex) {
             // Composite strip: build it live from the player's .555 via the
             // textureTemplates/<name> recipe + this zoom's spriteData rects.
+            int hdScale = 1;
             const auto surf = SgReader::loadComposite(
-                                  mName, atoi(mSize.c_str()), i, mSds);
+                                  mName, atoi(mSize.c_str()), i, mSds,
+                                  &hdScale);
             if(surf) {
                 tex = std::make_shared<Texture>();
-                tex->load(mRenderer, surf); // takes ownership of surf
+                tex->load(mRenderer, surf, hdScale); // takes ownership of surf
             }
         }
     } else {

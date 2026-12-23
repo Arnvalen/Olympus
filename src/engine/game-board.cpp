@@ -129,6 +129,8 @@ GameBoard::GameBoard(WorldBoard &world) : mWorld(world), mThreadPool(*this), mUn
 
 GameBoard::~GameBoard()
 {
+    // the worker threads still search paths for characters deleted below
+    mThreadPool.waitFinished();
     mRegisterBuildingsEnabled = false;
     clear();
 }

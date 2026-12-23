@@ -69,6 +69,10 @@ void eMessageBox::initialize(GameBoard& board,
         const auto title = new eLabel(msg.fTitle, window());
         title->setFontSizeXL();
         title->fitContent();
+        const int maxTitleW = width() - 4*p;
+        if(title->width() > maxTitleW) { title->setFontSizeL(); title->fitContent(); }
+        if(title->width() > maxTitleW) { title->setFontSizeM(); title->fitContent(); }
+        if(title->width() > maxTitleW) { title->setFontSizeS(); title->fitContent(); }
         w0->addWidget(title);
         w0->fitContent();
         w0->setWidth(width() - 2*p);
@@ -228,9 +232,9 @@ void eMessageBox::initialize(GameBoard& board,
             mActionTaken = true;
             close();
         });
-        const auto bribeAmount = std::to_string(ed.fBribe) + " drachmas";
-        bribeB->setTooltip(canBribe ? "Bribe demanded: " + bribeAmount :
-                           "Need " + bribeAmount + " to bribe");
+        const auto bribeAmount = std::to_string(ed.fBribe) + " drachmes";
+        bribeB->setTooltip(canBribe ? "Pot-de-vin exigé : " + bribeAmount :
+                           "Il faut " + bribeAmount + " pour le pot-de-vin");
 
         const auto fightToDefend = new FramedButton(window());
         fightToDefend->setFontSizeS();

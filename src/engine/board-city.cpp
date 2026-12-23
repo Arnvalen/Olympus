@@ -2100,6 +2100,7 @@ void BoardCity::registerSoldierBanner(const stdsptr<SoldierBanner>& b) {
 
 bool BoardCity::unregisterSoldierBanner(const stdsptr<SoldierBanner>& b) {
     VectorHelpers::remove(mPalacSoldierBanners, b);
+    VectorHelpers::remove(mTriremeBanners, b);
     return VectorHelpers::remove(mSoldierBanners, b);
 }
 

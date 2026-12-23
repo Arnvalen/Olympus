@@ -4,6 +4,7 @@
 
 #include "offsets/SprMain.h"
 #include "offsets/Zeus_Greek.h"
+#include "spriteData/enemyTrireme30.h"
 #include "offsets/SprAmbient.h"
 
 #include "spriteData/peddler30.h"
@@ -256,6 +257,8 @@ CharacterTextures::CharacterTextures(const int tileW, const int tileH,
     fTradeBoat(renderer),
     fTrireme(renderer),
     fEnemyBoat(renderer),
+    fEnemyTransport(renderer),
+    fEnemyTrireme(renderer),
 
     fDisgruntled(renderer),
     fSick(renderer),
@@ -373,6 +376,7 @@ void CharacterTextures::loadAll() {
     loadTrireme();
     loadTriremeOverlay();
     loadEnemyBoat();
+    loadEnemyTrireme();
     loadDeer();
     loadGreekHoplite();
     loadGreekHorseman();
@@ -1206,4 +1210,16 @@ void CharacterTextures::loadBanners() {
             loader.load(44, i, fPoseidonBannerTops);
         }
     }
+}
+
+void CharacterTextures::loadEnemyTrireme() {
+    if(fEnemyTriremeLoaded) return;
+    fEnemyTriremeLoaded = true;
+    const auto& sds = eEnemyTriremeSpriteData30;
+    SpriteLoader loader(fTileH, "enemyTrireme", sds,
+                         &eZeus_GreekOffset, fRenderer);
+
+    loader.loadBoatSkipFlipped(633, 634, 697, fEnemyTrireme.fSwim);
+    loader.loadSkipFlipped(633, 697, 793, fEnemyTrireme.fDie);
+    loader.loadSkipFlipped(633, 793, 801, fEnemyTrireme.fStand);
 }

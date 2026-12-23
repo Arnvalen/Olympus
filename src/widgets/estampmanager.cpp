@@ -54,7 +54,7 @@ void eStampManager::initialize(eStampTool *const stampTool, const Difficulty dif
     const auto f = frame();
     const int p = f->padding();
 
-    const auto title = new eLabel("Stamp Manager", window());
+    const auto title = new eLabel("Modèles de quartier", window());
     title->fitContent();
     f->addWidget(title);
     title->align(Alignment::top | Alignment::hcenter);
@@ -71,7 +71,7 @@ void eStampManager::initialize(eStampTool *const stampTool, const Difficulty dif
     createB->setUnderline(false);
     createB->setFontSizeS();
     createB->setPaddingS();
-    createB->setText("Create");
+    createB->setText("Créer");
     createB->fitContent();
     f->addWidget(createB);
     createB->align(Alignment::bottom | Alignment::left);
@@ -86,7 +86,7 @@ void eStampManager::initialize(eStampTool *const stampTool, const Difficulty dif
     deleteB->setUnderline(false);
     deleteB->setFontSizeS();
     deleteB->setPaddingS();
-    deleteB->setText("Delete");
+    deleteB->setText("Supprimer");
     deleteB->fitContent();
     f->addWidget(deleteB);
     deleteB->move(createB->x() + createB->width() + p, createB->y());
@@ -292,7 +292,7 @@ void eStampManager::rebuildList()
 
     if (paths.empty())
     {
-        const auto b = new eButtonBase("No stamp templates found", window());
+        const auto b = new eButtonBase("Aucun modèle", window());
         b->setFontSizeS();
         b->setLightFontColor();
         b->setTextAlignment(Alignment::left | Alignment::vcenter);
@@ -341,8 +341,8 @@ void eStampManager::deleteSelectedTemplate()
             }
             rebuildList();
         };
-        std::string msg = "Delete '" + name + "'?";
-        q->initialize("Confirm Delete", msg, acceptA, nullptr);
+        std::string msg = "Supprimer « " + name + " » ?";
+        q->initialize("Confirmer", msg, acceptA, nullptr);
         window()->execDialog(q);
         q->align(Alignment::center);
         return;

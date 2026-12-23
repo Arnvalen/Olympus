@@ -170,7 +170,8 @@ enum class eCharacterType {
     trireme,
     enemyBoat,
     orichalcMiner,
-    priest
+    priest,
+    enemyWarship // saves hold these numbers: new ones go last
 };
 
 inline bool eIsWildAnimal(const eCharacterType t) {

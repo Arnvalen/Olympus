@@ -99,7 +99,8 @@ void eChooseGameEditMenu::initialize(const bool editor) {
     {
         std::function<void(std::string)> procesFolder;
         procesFolder = [&](const std::string& folder) {
-            for(const auto& entry : fs::directory_iterator(folder)) {
+            std::error_code ec; // an unreadable folder is skipped
+            for(const auto& entry : fs::directory_iterator(folder, ec)) {
                 const bool dir = entry.is_directory();
                 const auto path = entry.path();
                 const std::string pathStr = path.u8string();
@@ -496,7 +497,7 @@ void eChooseGameEditMenu::initialize(const bool editor) {
             addEntries(poseidonGlossaries);
         }
         if(!otherGlossaries.empty()) {
-            addSectionLabel("--- other ---");
+            addSectionLabel("--- autres ---");
             addEntries(otherGlossaries);
         }
 

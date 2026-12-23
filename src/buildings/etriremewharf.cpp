@@ -130,7 +130,7 @@ void eTriremeWharf::timeChanged(const int by) {
             mTakeCart->kill();
             mTakeCart.clear();
         }
-        if(!mTrireme && mWoodCount > 1 && mArmorCount > 0) {
+        if(!mTrireme && !mAbroad && mWoodCount > 1 && mArmorCount > 0) {
             mTriremeBuildingTime += by*eff;
             if(mTriremeBuildingTime > Numbers::sTriremeWharfBuildTime) {
                 mTriremeBuildingTime = 0;
@@ -210,6 +210,10 @@ void eTriremeWharf::triremeCameBack() {
     spawnTrireme();
 }
 
+void eTriremeWharf::triremeLost() {
+    mAbroad = false;
+}
+
 void eTriremeWharf::triremeLeaving() {
     mAbroad = true;
     mTrireme.clear();
@@ -234,7 +238,7 @@ bool eTriremeWharf::isAtWharf() const {
 }
 
 bool eTriremeWharf::isBuildingTrireme() const {
-    return !mTrireme &&
+    return !mTrireme && !mAbroad &&
            (mTriremeBuildingStage > 0 || mTriremeBuildingTime > 0);
 }
 

@@ -349,6 +349,8 @@ stdsptr<eCharacter> eCharacter::sCreate(
         return e::make_shared<eTrireme>(board);
     case eCharacterType::enemyBoat:
         return e::make_shared<eEnemyBoat>(board);
+    case eCharacterType::enemyWarship:
+        return e::make_shared<eEnemyWarship>(board);
     case eCharacterType::priest:
         return e::make_shared<Priest>(board);
     }

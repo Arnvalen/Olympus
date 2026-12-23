@@ -162,6 +162,7 @@ void formatStoredMessage(Message& msg,
 #include "buildings/ehippodromepiece.h"
 #include "gameworld/ehitdetection.h"
 #include "string-helpers.h"
+#include "widgets/moreinfo/storage-distribution-dialog.h"
 
 #include <algorithm>
 #include <cmath>
@@ -451,6 +452,41 @@ int GameWidget::openTradeBuildMenuForDev()
     return mGm->openTradeBuildMenuForDev();
 }
 
+void GameWidget::simulateForDev(const int by)
+{ // the time step of update(), without its pacing or modal boxes
+    mBoard->scheduleDataUpdate();
+    mBoard->updateAppealMapIfNeeded();
+    mBoard->handleFinishedTasks();
+    mTime += by;
+    mBoard->incTime(by);
+    mBoard->emptyRubbish();
+}
+
+void GameWidget::openUiForDev(const std::string& name)
+{
+    if(name == "trade") openTradeBuildMenuForDev();
+    else if(name == "goals") showGoals();
+    else if(name == "stamps") showStampManager();
+    else if(name == "storage") {
+        const auto w = new StorageDistributionDialog(window(), this);
+        w->initialize(*mBoard, viewedCity());
+        openDialog(w);
+    }
+    else if(name.rfind("options", 0) == 0) showOptionsMenu(atoi(name.c_str() + 7));
+    else if(name.rfind("tab", 0) == 0 && mGm) mGm->selectTab(atoi(name.c_str() + 3));
+    else if(name.rfind("info", 0) == 0) { // info<n>: the nth kind of building
+        std::vector<eBuildingType> seen;
+        const size_t n = atoi(name.c_str() + 4);
+        for(const auto b : mBoard->buildings()) {
+            const auto t = b->type();
+            if(eBuilding::sFlatBuilding(t)) continue;
+            if(std::find(seen.begin(), seen.end(), t) != seen.end()) continue;
+            seen.push_back(t);
+            if(seen.size() == n + 1) { openInfoWidget(b); return; }
+        }
+    }
+}
+
 void GameWidget::reloadUi()
 {
     const bool armyVisible = mAm && mAm->visible();
@@ -679,7 +715,7 @@ void GameWidget::initialize()
         const auto restoreButton = new FramedButton(window());
         restoreButton->setRenderBg(true);
         restoreButton->setUnderline(false);
-        restoreButton->setText(Language::text("restore"));
+        restoreButton->setText(Language::text("rétablir"));
         restoreButton->fitContent();
         cityEditorWidget->addWidget(restoreButton);
         restoreButton->setPressAction([this]()
@@ -1535,7 +1571,7 @@ void GameWidget::setPatrolBuilding(ePatrolBuildingBase *const pb)
             w->fitContent();
         };
 
-        const auto title = new eLabel("Waypoints", window());
+        const auto title = new eLabel("Itinéraire", window());
         fitWaypointText(title);
         fw->addWidget(title);
         title->align(Alignment::hcenter);
@@ -1546,7 +1582,7 @@ void GameWidget::setPatrolBuilding(ePatrolBuildingBase *const pb)
         fw->addWidget(buttons);
         buttons->move(p, fw->height() - buttons->height() - p);
 
-        const auto clearb = new eButton("clear", window());
+        const auto clearb = new eButton("effacer", window());
         fitWaypointText(clearb);
         clearb->setPressAction([this]()
                                {
@@ -1558,7 +1594,7 @@ void GameWidget::setPatrolBuilding(ePatrolBuildingBase *const pb)
         buttons->addWidget(clearb);
         clearb->align(Alignment::vcenter);
 
-        const auto resetb = new eButton("restore", window());
+        const auto resetb = new eButton("rétablir", window());
         fitWaypointText(resetb);
         resetb->setPressAction([this]()
                                {
@@ -1569,14 +1605,14 @@ void GameWidget::setPatrolBuilding(ePatrolBuildingBase *const pb)
         resetb->align(Alignment::vcenter);
 
         const bool bd = pb->bothDirections();
-        const auto bothTxt = bd ? "both ways" : "one way";
+        const auto bothTxt = bd ? "double sens" : "sens unique";
         const auto bothb = new eButton(bothTxt, window());
         fitWaypointText(bothb);
         bothb->setPressAction([this, bothb]()
                               {
             const bool bd = mPatrolBuilding->bothDirections();
             mPatrolBuilding->setBothDirections(!bd);
-            const auto bothTxt = bd ? "one way" : "both ways";
+            const auto bothTxt = bd ? "sens unique" : "double sens";
             bothb->setText(bothTxt);
             updateWaypointPath(); });
         buttons->addWidget(bothb);
@@ -1908,7 +1944,7 @@ void GameWidget::switchPause()
     if (mPaused && !mPausedLabel)
     {
         const auto hotkeyName = SDL_GetScancodeName(window()->settings().fHotkeyPause);
-        const auto str = std::string("Game Paused '") + hotkeyName + "' continues";
+        const auto str = std::string("Jeu en pause : « ") + hotkeyName + " » pour reprendre";
         const auto space = "     ";
         mPausedLabel = new eFramedLabel(space + str + space, window());
         mPausedLabel->setType(eFrameType::message);
@@ -1942,7 +1978,7 @@ void GameWidget::setSpeedId(const int id)
 
 void GameWidget::showSpeedLabel()
 {
-    const auto text = std::string("Game speed: ") + sSpeedLabels[mSpeedId];
+    const auto text = std::string("Vitesse : ") + sSpeedLabels[mSpeedId];
     if (!mSpeedLabel)
     {
         mSpeedLabel = new eFramedLabel(text, window());
@@ -3143,7 +3179,7 @@ void GameWidget::beginStampTemplateCreate()
     saveB->setUnderline(false);
     saveB->setFontSizeS();
     saveB->setPaddingS();
-    saveB->setText("Save");
+    saveB->setText("Enregistrer");
     saveB->fitContent();
     saveB->setPressAction([this]() {
         showStampTemplateNameDialog();
@@ -3154,7 +3190,7 @@ void GameWidget::beginStampTemplateCreate()
     cancelB->setUnderline(false);
     cancelB->setFontSizeS();
     cancelB->setPaddingS();
-    cancelB->setText("Cancel");
+    cancelB->setText("Annuler");
     cancelB->fitContent();
     cancelB->setPressAction([this]() {
         cancelStampTemplateCreate();
@@ -3228,8 +3264,8 @@ void GameWidget::updateStampTemplatePanel()
     int buildings = 0;
     int roads = 0;
     stampTemplateElements(&buildings, &roads);
-    mStampTemplateStats->setText("Buildings: " + std::to_string(buildings) +
-                                 "  Roads: " + std::to_string(roads));
+    mStampTemplateStats->setText("Bâtiments : " + std::to_string(buildings) +
+                                 "  Routes : " + std::to_string(roads));
     mStampTemplateStats->fitContent();
     if(mStampTemplatePanel) {
         const int neededW = mStampTemplateStats->x() +
@@ -3252,7 +3288,7 @@ void GameWidget::showStampTemplateNameDialog()
     d->setType(eFrameType::message);
     const int p = d->padding();
 
-    const auto title = new eLabel("Template name", window());
+    const auto title = new eLabel("Nom du modèle", window());
     title->setFontSizeS();
     title->fitContent();
     d->addWidget(title);
@@ -3260,7 +3296,7 @@ void GameWidget::showStampTemplateNameDialog()
 
     const auto edit = new eLineEdit(window());
     edit->setRenderBg(true);
-    edit->setText("template");
+    edit->setText("modele");
     edit->fitContent();
     edit->setWidth(3 * edit->width() / 2);
     d->addWidget(edit);
@@ -3283,7 +3319,7 @@ void GameWidget::showStampTemplateNameDialog()
     cancelB->setUnderline(false);
     cancelB->setFontSizeS();
     cancelB->setPaddingS();
-    cancelB->setText("Cancel");
+    cancelB->setText("Annuler");
     cancelB->fitContent();
     cancelB->setPressAction([this, d]() {
         mStampTemplateNameDialogOpen = false;
@@ -3315,7 +3351,7 @@ void GameWidget::saveStampTemplate(const std::string& name)
     }
     while(!safeName.empty() && safeName.front() == '-') safeName.erase(safeName.begin());
     while(!safeName.empty() && safeName.back() == '-') safeName.pop_back();
-    if(safeName.empty()) safeName = "template";
+    if(safeName.empty()) safeName = "modele";
 
     namespace fs = std::filesystem;
     const fs::path dir = GameDir::stampsDir();

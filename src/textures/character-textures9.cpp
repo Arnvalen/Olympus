@@ -6,6 +6,8 @@
 
 #include "spriteData/enemyBoat30.h"
 
+#include "spriteData/enemyTransport30.h"
+
 #include "spriteData/eliteCitizen30.h"
 
 #include "offsets/SprMain.h"
@@ -32,6 +34,14 @@ void CharacterTextures::loadEnemyBoat() {
     loader.loadBoatSkipFlipped(4833, 4834, 4897, fEnemyBoat.fSwim);
     loader.loadSkipFlipped(4833, 4897, 4993, fEnemyBoat.fDie);
     loader.loadSkipFlipped(4833, 4993, 5001, fEnemyBoat.fStand);
+
+    const auto& tsds = eEnemyTransportSpriteData30;
+    SpriteLoader tloader(fTileH, "enemyTransport", tsds,
+                          &eSprMainOffset, fRenderer);
+
+    tloader.loadBoatSkipFlipped(9340, 9341, 9404, fEnemyTransport.fSwim);
+    tloader.loadSkipFlipped(9340, 9404, 9500, fEnemyTransport.fDie);
+    tloader.loadSkipFlipped(9340, 9500, 9508, fEnemyTransport.fStand);
 }
 
 void CharacterTextures::loadEliteCitizen() {

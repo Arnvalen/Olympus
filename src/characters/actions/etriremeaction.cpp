@@ -58,7 +58,8 @@ void eTriremeAction::goHome() {
     const auto c = character();
     mStage = eTriremeActionStage::home;
 
-    const auto tile = mHome->triremeTile();
+    const auto tile = mHome ? mHome->triremeTile() : nullptr;
+    if(!tile) return;
     const stdptr<eCharacter> cptr(c);
 
     const auto a = e::make_shared<eMoveToAction>(cptr.get());
@@ -110,6 +111,10 @@ void eTriremeAction::goAbroad() {
     c->setActionType(eCharacterActionType::walk);
 
     const auto exitPoint = eTriremeAction::exitPoint();
+    if(!exitPoint) { // no way out by sea on this map: gone at once
+        trireme->kill();
+        return;
+    }
     a->start(exitPoint, WalkableObject::sCreateDeepWater());
 }
 

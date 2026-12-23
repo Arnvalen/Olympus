@@ -23,20 +23,20 @@ eGameLoadingWidget::eGameLoadingWidget(MainWindow* const window) :
                     if(r) {
                         const bool r = Messages::loaded();
                         if(r) return true;
-                        text = "Loading messages...";
+                        text = "Chargement des messages...";
                         Messages::load();
                         return false;
                     }
-                    text = "Loading blueprints...";
+                    text = "Chargement des plans...";
                     eSanctBlueprints::load();
                     return false;
                 } else {
-                    text = "Loading sounds...";
+                    text = "Chargement des sons...";
                     eSounds::load();
                     return false;
                 }
             } else {
-                text = "Loading music...";
+                text = "Chargement de la musique...";
                 eMusic::load();
                 return false;
             }

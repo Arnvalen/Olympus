@@ -30,6 +30,8 @@ set(SDL2_MIXER_LIBRARY "${SDL2_DIR}/SDL2_mixer-2.8.0/x86_64-w64-mingw32/lib/libS
 set(SOURCES
     src/destruction-puff.cpp
     src/dev-launch.cpp
+    src/dev-soak.cpp
+    src/dev-city.cpp
     src/main.cpp
     src/app.rc
     src/debug/windows-dump.cpp
@@ -224,6 +226,7 @@ set(SOURCES
     src/characters/actions/etakecattleaction.cpp
     src/characters/actions/trader-action.cpp
     src/characters/actions/etriremeaction.cpp
+    src/characters/actions/eenemywarshipaction.cpp
     src/characters/actions/ewaitaction.cpp
     src/characters/actions/ewolfaction.cpp
     src/characters/actions/godHelp/eaphroditehelpaction.cpp
@@ -577,6 +580,8 @@ set(SOURCES
     src/textures/fertile-to-dry.cpp
     src/textures/forest-to-dry.cpp
     src/textures/game-textures.cpp
+    src/text/game-text.cpp
+    src/textures/hd-pack.cpp
     src/textures/sg-reader.cpp
     src/textures/god-textures.cpp
     src/textures/interface-textures.cpp

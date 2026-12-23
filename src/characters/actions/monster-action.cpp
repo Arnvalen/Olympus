@@ -310,7 +310,8 @@ void MonsterAction::randomPlaceOnBoard() {
     const auto cid = c->onCityId();
     auto& board = c->getBoard();
     const auto city = board.boardCityWithId(cid);
-    const auto rtile = city->randomTile();
+    const auto rtile = city ? city->randomTile() : nullptr;
+    if(!rtile) return;
     const int tx = rtile->x();
     const int ty = rtile->y();
     const auto tile = closestEmptySpace(tx, ty);

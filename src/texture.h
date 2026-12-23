@@ -40,12 +40,14 @@ public:
 
     void reset();
     bool create(SDL_Renderer* const r,
-                const int width, const int height);
+                const int width, const int height,
+                const int hdScale = 1);
     void setAsRenderTarget(SDL_Renderer* const r);
     bool load(SDL_Renderer* const r,
               const std::string& path);
     bool load(SDL_Renderer* const r,
-              SDL_Surface* const surf);
+              SDL_Surface* const surf,
+              const int hdScale = 1);
     bool loadText(SDL_Renderer* const r,
                   const std::string& text,
                   const FontColor color,
@@ -79,6 +81,8 @@ public:
 
     int width() const { return mWidth; }
     int height() const { return mHeight; }
+    // Texels per logical pixel. width()/height()/x()/y() stay logical.
+    int hdScale() const { return mHdScale; }
 
     void setOffset(const int x, const int y);
 
@@ -108,6 +112,7 @@ private:
     int mOffsetY = 0;
     std::shared_ptr<Texture> mFlipTex;
     SDL_Texture* mTex = nullptr;
+    int mHdScale = 1;
     Uint8 mAlpha = 255;
     Uint8 mColorR = 255;
     Uint8 mColorG = 255;

@@ -135,15 +135,20 @@ void eStorageDeliveryCartAction::serializeFields(SaveArchive& ar) {
     ar.field("taskStoragePush", mTask.fStoragePush, false);
 }
 
-bool eStorageDeliveryCartAction::acceptsTargetForTask(
+static bool acceptsPushTarget(
+        const bool,
         const eCartTask& task,
-        const eThreadBuilding& target) const {
+        const eThreadBuilding& target) {
     const auto type = target.type();
     if(task.fType == eCartActionType::deliver &&
        type == eBuildingType::tradePost) return false;
     if(!task.fStoragePush) return true;
     return type != eBuildingType::warehouse &&
            type != eBuildingType::granary;
+}
+
+CartTransporterAction::eTargetFilter eStorageDeliveryCartAction::targetFilter() const {
+    return acceptsPushTarget;
 }
 
 void eStorageDeliveryCartAction::onFindTargetFail() {

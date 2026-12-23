@@ -120,6 +120,8 @@ inline const std::map<std::string, CompositeTpl>& compositeTemplates() {
         {"empireBits", {"Zeus_Interface", "Zeus_empire_bits", 1, 72, 0}},
         {"empireFigures", {"Zeus_Interface", "Zeus_empire_figures", 1, 31, 0}},
         {"enemyBoat", {"SprMain", "SprMain", 4833, 5001, 0}},
+        {"enemyTransport", {"SprMain", "SprMain", 9340, 9508, 0}},
+        {"enemyTrireme", {"Zeus_Greek", "Zeus_Greek", 633, 801, 0}},
         {"fire1", {"destruction", "destruction", 37, 157, 0}},
         {"fireFighter", {"SprMain", "SprMain", 609, 1129, 0}},
         {"fish", {"SprAmbient", "SprAmbient", 453, 493, 0}},

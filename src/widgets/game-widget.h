@@ -194,6 +194,13 @@ public:
     void setMessageListWidget(eMessageListWidget* const w);
     void updateBeforePaint();
     int citySourceWidth() const;
+    GameBoard* boardForDev() const { return mBoard; }
+    void simulateForDev(int by);
+    void openUiForDev(const std::string& name);
+    void buildStampForDev(const std::string& path);
+    std::string buildCityForDev(const std::string& stamp, const int blocks,
+                                const std::string& army = "");
+    void setZoomForDev(const double zoom) { mZoom = zoom; clampViewBox(); }
     int citySourceHeight() const;
     int windowToCityX(int x) const;
     int windowToCityY(int y) const;

@@ -98,10 +98,19 @@ eTriremeAction *eTrireme::triremeAction() const {
 }
 
 Overlay eTrireme::getSecondaryTexture(const eTileSize size) const {
+    if(actionType() != eCharacterActionType::die) {
+        const auto ta = triremeAction();
+        const auto h = ta ? ta->home() : nullptr;
+        if(h && h->isAtWharf()) return {};
+    }
+    return sMarines(*this, size);
+}
+
+Overlay eTrireme::sMarines(const eCharacter& c, const eTileSize size) {
     const int id = static_cast<int>(size);
     const auto& texs = GameTextures::characters();
     const auto& colls = texs[id];
-    const auto a = actionType();
+    const auto a = c.actionType();
     const bool die = a == eCharacterActionType::die;
     const std::vector<TextureCollection>* charTexs;
     if(a == eCharacterActionType::die) {
@@ -112,7 +121,7 @@ Overlay eTrireme::getSecondaryTexture(const eTileSize size) const {
     } else {
         charTexs = &colls.fTriremeOverlay;
     }
-    const int oid = static_cast<int>(rotatedOrientation());
+    const int oid = static_cast<int>(c.rotatedOrientation());
     const auto coll = &(*charTexs)[oid];
     const bool wrap = !die;
     const bool disappear = die;
@@ -120,14 +129,11 @@ Overlay eTrireme::getSecondaryTexture(const eTileSize size) const {
     if(wrap) {
         const int s = coll->size();
         if(s > 0) {
-            const auto ta = triremeAction();
-            const auto h = ta ? ta->home() : nullptr;
-            if(h && h->isAtWharf()) return {};
-            const int texId = getBoard().frame() % s;
+            const int texId = c.getBoard().frame() % s;
             tex = coll->getTexture(texId);
         }
     } else {
-        tex = eCharacter::getTexture(coll, wrap, disappear);
+        tex = c.getTexture(coll, wrap, disappear);
     }
     return Overlay{0., 0., tex, false};
 }

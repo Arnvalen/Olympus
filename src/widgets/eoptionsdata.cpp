@@ -20,12 +20,12 @@ std::string aspectName(const eResolution& res) {
        (w == 2078 && h == 1096) ||
        (w == 2214 && h == 1168) ||
        (w == 2493 && h == 1315)) {
-        return "Desktop";
+        return "Bureau";
     }
     if(w * 3 == h * 4) return "4:3";
     if(w * 9 == h * 16) return "16:9";
     if(w * 10 == h * 16) return "16:10";
-    return "Other";
+    return "Autre";
 }
 
 std::vector<int> resolutionIndicesForAspect(const std::string& aspect) {
@@ -59,7 +59,7 @@ int bestResolutionForAspect(const std::string& aspect,
 
 std::vector<std::string> aspectOptionsForDisplayMode(const DisplayMode mode) {
     if(mode == DisplayMode::window) {
-        return {"Desktop"};
+        return {"Bureau"};
     }
     return {"4:3", "16:9", "16:10"};
 }
@@ -106,24 +106,24 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
         if(res == settings.fRes) resolutionValue = i;
     }
     std::vector<eOptionsMenu::eChoiceItem> displayChoices = {
-        {"--- UI ---", {}, 0, nullptr},
+        {"--- Interface ---", {}, 0, nullptr},
         {
-            "UI scale",
+            "Taille de l'interface",
             {"0.75x", "1x", "1.25x", "1.5x", "1.75x", "2x"},
             static_cast<int>(settings.fUiScale),
             [window](const int v) { window->setUiScale(v); }
         },
         {
-            "Top/sidebar factor",
+            "Taille des barres",
             {"1", "2", "3", "4"},
             Settings::clampTopSidebarScale(settings.fTopSidebarScale),
             [window](const int v) { window->setTopSidebarScale(v); }
         },
-        {"--- Resolution ---", {}, 0, nullptr}
+        {"--- Résolution ---", {}, 0, nullptr}
     };
     if(settings.fDisplayMode != DisplayMode::window) {
         displayChoices.push_back({
-            "Aspect",
+            "Format",
             aspectOptions,
             aspectValue,
             [window, aspectOptions](const int v) {
@@ -136,7 +136,7 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
         });
     }
     displayChoices.push_back({
-        "Resolution",
+        "Résolution",
         resolutionOptions,
         resolutionValue,
         [window, resolutionIndices](const int v) {
@@ -145,8 +145,8 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
         }
     });
     displayChoices.push_back({
-        "Display",
-        {"Window", "Borderless", "Fullscreen"},
+        "Affichage",
+        {"Fenêtre", "Sans bordure", "Plein écran"},
         static_cast<int>(settings.fDisplayMode),
         [window](const int v) {
             const auto mode = static_cast<DisplayMode>(v);
@@ -157,21 +157,21 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
             if(resolution >= 0) window->setResolution(resolution);
         }
     });
-    displayChoices.push_back({"--- Shader ---", {}, 0, nullptr});
+    displayChoices.push_back({"--- Lissage ---", {}, 0, nullptr});
     displayChoices.push_back({
-        "Filter",
-        {"Nearest", "Linear", "Hermite", "Cubic", "Lanczos"},
+        "Filtre",
+        {"Aucun", "Linéaire", "Hermite", "Cubique", "Lanczos"},
         static_cast<int>(settings.fInterpolation),
         [window](const int v) { window->setInterpolation(v); }
     });
     displayChoices.push_back({
-        "Upscale",
-        {"None", "xBRZ", "ScaleHQ", "ScaleNx", "Eagle", "xSal", "xBRZ+xSal"},
+        "Agrandissement",
+        {"Aucun", "xBRZ", "ScaleHQ", "ScaleNx", "Eagle", "xSal", "xBRZ+xSal"},
         static_cast<int>(settings.fUpscale),
         [window](const int v) { window->setUpscale(v); }
     });
     displayChoices.push_back({
-        "Upscale factor",
+        "Facteur d'agrandissement",
         {"2x", "3x", "4x"},
         settings.fUpscaleFactor >= 4 ? 2 :
             (settings.fUpscaleFactor >= 3 ? 1 : 0),
@@ -179,11 +179,11 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
     });
     std::vector<eOptionsMenu::ePage> pages = {
         {
-            "General",
-            "General Options",
+            "Général",
+            "Options générales",
             {
                 {
-                    "Key scroll speed",
+                    "Vitesse de défilement",
                     Settings::sMinKeyScrollSpeed,
                     Settings::sMaxKeyScrollSpeed,
                     settings.fKeyScrollSpeed,
@@ -200,18 +200,18 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
             {},
             {
                 {
-                    "Disable edge scroll",
+                    "Pas de défilement aux bords",
                     settings.fDisableEdgeScroll,
                     [window](const bool b) {
                         window->setDisableEdgeScroll(b);
                     },
-                    "Mouse at screen edge won't auto-scroll the map."
+                    "La souris au bord de l'écran ne fait plus défiler la carte."
                 }
             }
         },
         {
-            "Display",
-            "Display Options",
+            "Affichage",
+            "Options d'affichage",
             {},
             {},
             {},
@@ -220,248 +220,248 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
             displayChoices
         },
         {
-            "Hotkeys",
-            "Hotkeys",
+            "Raccourcis",
+            "Raccourcis",
             {},
             {
-                {"Game menu", HotkeyId::gameMenu, settings.fHotkeyGameMenu,
+                {"Menu du jeu", HotkeyId::gameMenu, settings.fHotkeyGameMenu,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Pause game", HotkeyId::pause, settings.fHotkeyPause,
+                {"Pause", HotkeyId::pause, settings.fHotkeyPause,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"--- Speed Control ---", HotkeyId::speedUp, settings.fHotkeySpeedUp, nullptr},
-                {"Increase game speed", HotkeyId::speedUp, settings.fHotkeySpeedUp,
+                {"--- Vitesse ---", HotkeyId::speedUp, settings.fHotkeySpeedUp, nullptr},
+                {"Accélérer le jeu", HotkeyId::speedUp, settings.fHotkeySpeedUp,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Decrease game speed", HotkeyId::speedDown, settings.fHotkeySpeedDown,
+                {"Ralentir le jeu", HotkeyId::speedDown, settings.fHotkeySpeedDown,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"--- Building Tools ---", HotkeyId::rotatePreview, settings.fHotkeyRotatePreview, nullptr},
-                {"Rotate building preview", HotkeyId::rotatePreview, settings.fHotkeyRotatePreview,
+                {"--- Outils ---", HotkeyId::rotatePreview, settings.fHotkeyRotatePreview, nullptr},
+                {"Pivoter le bâtiment", HotkeyId::rotatePreview, settings.fHotkeyRotatePreview,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Copy hovered building mode", HotkeyId::copyBuilding, settings.fHotkeyCopyBuilding,
+                {"Copier le bâtiment survolé", HotkeyId::copyBuilding, settings.fHotkeyCopyBuilding,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Delete tool", HotkeyId::deleteTool, settings.fHotkeyDeleteTool,
+                {"Démolir", HotkeyId::deleteTool, settings.fHotkeyDeleteTool,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Repair tool", HotkeyId::repairTool, settings.fHotkeyRepairTool,
+                {"Réparer", HotkeyId::repairTool, settings.fHotkeyRepairTool,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Undo last action", HotkeyId::undo, settings.fHotkeyUndo,
+                {"Annuler la dernière action", HotkeyId::undo, settings.fHotkeyUndo,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
                 {"--- Construction ---", HotkeyId::buildRoad, settings.fHotkeyBuildRoad, nullptr},
-                {"Build road", HotkeyId::buildRoad, settings.fHotkeyBuildRoad,
+                {"Route", HotkeyId::buildRoad, settings.fHotkeyBuildRoad,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Roadblock", HotkeyId::buildRoadblock, settings.fHotkeyBuildRoadblock,
+                {"Barrage routier", HotkeyId::buildRoadblock, settings.fHotkeyBuildRoadblock,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Maintenance office", HotkeyId::buildMaintenanceOffice, settings.fHotkeyBuildMaintenanceOffice,
+                {"Bureau d'entretien", HotkeyId::buildMaintenanceOffice, settings.fHotkeyBuildMaintenanceOffice,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Common housing", HotkeyId::buildCommonHousing, settings.fHotkeyBuildCommonHousing,
+                {"Habitations communes", HotkeyId::buildCommonHousing, settings.fHotkeyBuildCommonHousing,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Watchpost", HotkeyId::buildWatchpost, settings.fHotkeyBuildWatchpost,
+                {"Poste de garde", HotkeyId::buildWatchpost, settings.fHotkeyBuildWatchpost,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Stamp tool", HotkeyId::buildStamp, settings.fHotkeyBuildStamp,
+                {"Modèle de quartier", HotkeyId::buildStamp, settings.fHotkeyBuildStamp,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Display stamp manager", HotkeyId::stampManager, settings.fHotkeyStampManager,
+                {"Gérer les modèles", HotkeyId::stampManager, settings.fHotkeyStampManager,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Show roads overlay", HotkeyId::showRoadsOverlay, settings.fHotkeyShowRoadsOverlay,
+                {"Voir les routes", HotkeyId::showRoadsOverlay, settings.fHotkeyShowRoadsOverlay,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"--- Camera ---", HotkeyId::scrollLeft, settings.fHotkeyScrollLeft, nullptr},
-                {"Smooth scroll left", HotkeyId::scrollLeft, settings.fHotkeyScrollLeft,
+                {"--- Caméra ---", HotkeyId::scrollLeft, settings.fHotkeyScrollLeft, nullptr},
+                {"Défiler à gauche", HotkeyId::scrollLeft, settings.fHotkeyScrollLeft,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Smooth scroll right", HotkeyId::scrollRight, settings.fHotkeyScrollRight,
+                {"Défiler à droite", HotkeyId::scrollRight, settings.fHotkeyScrollRight,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Smooth scroll up", HotkeyId::scrollUp, settings.fHotkeyScrollUp,
+                {"Défiler en haut", HotkeyId::scrollUp, settings.fHotkeyScrollUp,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Smooth scroll down", HotkeyId::scrollDown, settings.fHotkeyScrollDown,
+                {"Défiler en bas", HotkeyId::scrollDown, settings.fHotkeyScrollDown,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"--- Bookmarks ---", HotkeyId::bookmark1, settings.fHotkeyBookmark1, nullptr},
-                {"Bookmark 1", HotkeyId::bookmark1, settings.fHotkeyBookmark1,
+                {"--- Repères ---", HotkeyId::bookmark1, settings.fHotkeyBookmark1, nullptr},
+                {"Repère 1", HotkeyId::bookmark1, settings.fHotkeyBookmark1,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Bookmark 2", HotkeyId::bookmark2, settings.fHotkeyBookmark2,
+                {"Repère 2", HotkeyId::bookmark2, settings.fHotkeyBookmark2,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Bookmark 3", HotkeyId::bookmark3, settings.fHotkeyBookmark3,
+                {"Repère 3", HotkeyId::bookmark3, settings.fHotkeyBookmark3,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Bookmark 4", HotkeyId::bookmark4, settings.fHotkeyBookmark4,
+                {"Repère 4", HotkeyId::bookmark4, settings.fHotkeyBookmark4,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"--- Menu Tabs ---", HotkeyId::menuTab1, settings.fHotkeyMenuTab1, nullptr},
-                {"Population tab", HotkeyId::menuTab1, settings.fHotkeyMenuTab1,
+                {"--- Onglets ---", HotkeyId::menuTab1, settings.fHotkeyMenuTab1, nullptr},
+                {"Onglet Population", HotkeyId::menuTab1, settings.fHotkeyMenuTab1,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Husbandry tab", HotkeyId::menuTab2, settings.fHotkeyMenuTab2,
+                {"Onglet Agriculture", HotkeyId::menuTab2, settings.fHotkeyMenuTab2,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Industry tab", HotkeyId::menuTab3, settings.fHotkeyMenuTab3,
+                {"Onglet Industrie", HotkeyId::menuTab3, settings.fHotkeyMenuTab3,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Distribution tab", HotkeyId::menuTab4, settings.fHotkeyMenuTab4,
+                {"Onglet Distribution", HotkeyId::menuTab4, settings.fHotkeyMenuTab4,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Hygiene & safety tab", HotkeyId::menuTab5, settings.fHotkeyMenuTab5,
+                {"Onglet Hygiène et sécurité", HotkeyId::menuTab5, settings.fHotkeyMenuTab5,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Administration tab", HotkeyId::menuTab6, settings.fHotkeyMenuTab6,
+                {"Onglet Administration", HotkeyId::menuTab6, settings.fHotkeyMenuTab6,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Culture tab", HotkeyId::menuTab7, settings.fHotkeyMenuTab7,
+                {"Onglet Culture", HotkeyId::menuTab7, settings.fHotkeyMenuTab7,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Mythology tab", HotkeyId::menuTab8, settings.fHotkeyMenuTab8,
+                {"Onglet Mythologie", HotkeyId::menuTab8, settings.fHotkeyMenuTab8,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Military tab", HotkeyId::menuTab9, settings.fHotkeyMenuTab9,
+                {"Onglet Armée", HotkeyId::menuTab9, settings.fHotkeyMenuTab9,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Aesthetics tab", HotkeyId::menuTab10, settings.fHotkeyMenuTab10,
+                {"Onglet Esthétique", HotkeyId::menuTab10, settings.fHotkeyMenuTab10,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }},
-                {"Overview tab", HotkeyId::menuTab11, settings.fHotkeyMenuTab11,
+                {"Onglet Vue générale", HotkeyId::menuTab11, settings.fHotkeyMenuTab11,
                  [window](const HotkeyId id, const SDL_Scancode key) {
                      window->setHotkey(id, key);
                  }}
             },
             {
-                "Numpad +: increase game speed",
-                "Numpad -: decrease game speed",
-                "Arrow keys: scroll map",
-                "Bookmark key: view bookmark",
-                "Ctrl+bookmark key: set bookmark"
+                "Pavé num. + : accélérer le jeu",
+                "Pavé num. - : ralentir le jeu",
+                "Flèches : défiler sur la carte",
+                "Touche de repère : aller au repère",
+                "Ctrl + touche de repère : placer le repère"
             }
         },
         {
-            "Gameplay",
-            "Gameplay Options",
+            "Jeu",
+            "Options de jeu",
             {},
             {},
             {},
             {
                 {
-                    "Warehouse Default Accept None",
+                    "Entrepôts vides par défaut",
                     settings.fWarehouseDefaultAcceptNone,
                     [window](const bool b) {
                         window->setWarehouseDefaultAcceptNone(b);
                     },
-                    "New warehouses accept no goods by default."
+                    "Un nouvel entrepôt n'accepte aucun produit par défaut."
                 },
                 {
-                    "Double cart capacity",
+                    "Chariots de double capacité",
                     settings.fDoubleCartCapacity,
                     [window](const bool b) {
                         window->setDoubleCartCapacity(b);
                     },
-                    "Carts carry 8 items instead of 4."
+                    "Les chariots portent 8 unités au lieu de 4."
                 },
                 {
-                    "Agoras take from trading posts",
+                    "Agoras servies par les comptoirs",
                     settings.fAgorasTakeFromTradingPosts,
                     [window](const bool b) {
                         window->setAgorasTakeFromTradingPosts(b);
                     },
-                    "Allow agora vendors to take goods from trading posts. When disabled (default), they only use warehouses and granaries."
+                    "Les marchands des agoras peuvent se servir dans les comptoirs commerciaux. Sinon (par défaut), ils n'utilisent que les entrepôts et les greniers."
                 },
                 {
-                    "Enable yearly autosaves",
+                    "Sauvegarde automatique annuelle",
                     settings.fEnableYearlyAutosaves,
                     [window](const bool b) {
                         window->setEnableYearlyAutosaves(b);
                     },
-                    "Save automatically at the start of each year."
+                    "Sauvegarde la partie au début de chaque année."
                 },
                 {
-                    "Popup for invasions",
+                    "Fenêtre pour les invasions",
                     settings.fPopupForInvasion,
                     [window](const bool b) {
                         window->setPopupForInvasion(b);
                     },
-                    "Show invasion events as popups. When disabled, auto-fights."
+                    "Ouvre une fenêtre à chaque invasion. Sinon, le combat est automatique."
                 },
                 {
-                    "Popup for requests",
+                    "Fenêtre pour les requêtes",
                     settings.fPopupForRequests,
                     [window](const bool b) {
                         window->setPopupForRequests(b);
                     },
-                    "Show resource/gift requests as popups. When disabled, auto-postpones."
+                    "Ouvre une fenêtre à chaque requête ou don. Sinon, la réponse est reportée."
                 },
                 {
-                    "Popup for tributes",
+                    "Fenêtre pour les tributs",
                     settings.fPopupForTributes,
                     [window](const bool b) {
                         window->setPopupForTributes(b);
                     },
-                    "Show tribute demands as popups. When disabled, auto-postpones."
+                    "Ouvre une fenêtre à chaque demande de tribut. Sinon, la réponse est reportée."
                 },
                 {
-                    "Popup for troops",
+                    "Fenêtre pour les troupes",
                     settings.fPopupForTroops,
                     [window](const bool b) {
                         window->setPopupForTroops(b);
                     },
-                    "Show troop req events as popups. When disabled, auto-postpones."
+                    "Ouvre une fenêtre à chaque demande de troupes. Sinon, la réponse est reportée."
                 }
             }
         },
         {
-            "Sound",
-            "Sound Options",
+            "Son",
+            "Options du son",
             {
                 {
-                    "General volume",
+                    "Volume général",
                     Settings::sMinVolume,
                     Settings::sMaxVolume,
                     settings.fGeneralVolume,
@@ -474,7 +474,7 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
                     }
                 },
                 {
-                    "Music volume",
+                    "Musique",
                     Settings::sMinVolume,
                     Settings::sMaxVolume,
                     settings.fMusicVolume,
@@ -487,7 +487,7 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
                     }
                 },
                 {
-                    "Voice volume",
+                    "Voix",
                     Settings::sMinVolume,
                     Settings::sMaxVolume,
                     settings.fVoiceVolume,
@@ -500,7 +500,7 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
                     }
                 },
                 {
-                    "Event volume",
+                    "Événements",
                     Settings::sMinVolume,
                     Settings::sMaxVolume,
                     settings.fEventVolume,
@@ -513,7 +513,7 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
                     }
                 },
                 {
-                    "Ambient volume",
+                    "Ambiance",
                     Settings::sMinVolume,
                     Settings::sMaxVolume,
                     settings.fAmbientVolume,
@@ -533,7 +533,7 @@ std::vector<eOptionsMenu::ePage> getOptionsPages(MainWindow* const window,
 
     if(board) {
         for(auto& page : pages) {
-            if(page.fButtonLabel != "Gameplay") continue;
+            if(page.fButtonLabel != "Jeu") continue;
             const auto pid = board->personPlayer();
             page.fDifficulties.push_back({
                 Language::zeusText(44, 219),

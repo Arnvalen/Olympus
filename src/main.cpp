@@ -1,5 +1,6 @@
 #define SDL_MAIN_HANDLED
 #include <SDL2/SDL.h>
+#include <cstdlib>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_mixer.h>
 
@@ -160,6 +161,31 @@ int main(int argc, char* argv[]) {
             devOptions.fTradeMenuShotPath = *pathArg;
         }
     }
+    const auto cityShot = std::find(args.begin(), args.end(), "--dev-city-shot");
+    if(std::distance(cityShot, args.end()) > 3) {
+        devOptions.fCityShotPak = *(cityShot + 1);
+        devOptions.fCityShotZoom = atof((cityShot + 2)->c_str());
+        devOptions.fCityShotPath = *(cityShot + 3);
+    }
+    const auto soak = std::find(args.begin(), args.end(), "--dev-soak");
+    if(std::distance(soak, args.end()) > 2) {
+        devOptions.fSoakPak = *(soak + 1);
+        devOptions.fSoakYears = atoi((soak + 2)->c_str());
+    }
+    const auto city = std::find(args.begin(), args.end(), "--dev-city");
+    if(std::distance(city, args.end()) > 3) {
+        devOptions.fDevCityPak = *(city + 1);
+        devOptions.fDevCityYears = atoi((city + 2)->c_str());
+        devOptions.fDevCityBlocks = atoi((city + 3)->c_str());
+    }
+    const auto devArmy = std::find(args.begin(), args.end(), "--dev-army");
+    if(std::distance(devArmy, args.end()) > 1) devOptions.fDevCityArmy = *(devArmy + 1);
+    const auto shots = std::find(args.begin(), args.end(), "--dev-shots");
+    if(std::distance(shots, args.end()) > 1) devOptions.fDevCityShots = *(shots + 1);
+    const auto stamp = std::find(args.begin(), args.end(), "--dev-stamp");
+    if(std::distance(stamp, args.end()) > 1) devOptions.fCityShotStamp = *(stamp + 1);
+    const auto ui = std::find(args.begin(), args.end(), "--dev-ui");
+    if(std::distance(ui, args.end()) > 1) devOptions.fUi = *(ui + 1);
     const auto clickCity =
         std::find(args.begin(), args.end(), "--dev-click-city");
     if(clickCity != args.end()) {
@@ -174,6 +200,11 @@ int main(int argc, char* argv[]) {
         close();
         return 1;
     }
+#ifdef _WIN32
+    // SDL unloads Direct3D with the renderer while threads of the graphics
+    // driver may still run in it: the game crashed now and then on quitting.
+    SDL_LoadObject("d3d11.dll");
+#endif
     installWindowsDumpHandler();
 
     GameDir::initialize();
@@ -227,7 +258,10 @@ int main(int argc, char* argv[]) {
         eMusic music;
         eSounds sounds;
         MainWindow w;
-        const bool offscreen = !devOptions.fWorldMapShotPath.empty();
+        const bool offscreen = !devOptions.fWorldMapShotPath.empty() ||
+                               !devOptions.fCityShotPath.empty() ||
+                               !devOptions.fSoakPak.empty() ||
+                               !devOptions.fDevCityPak.empty();
         const bool i = w.initialize(settings, offscreen);
         if(!i) return 1;
         const bool e = GameTextures::initialize(w.renderer());
@@ -242,5 +276,8 @@ int main(int argc, char* argv[]) {
 
     close();
 
-    return r;
+    // The static texture caches outlive the renderer; destroying them now would
+    // use freed SDL memory. Everything worth saving is on disk already.
+    fflush(nullptr);
+    std::_Exit(r);
 }

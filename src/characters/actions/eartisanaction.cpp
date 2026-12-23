@@ -139,13 +139,15 @@ bool eArtisanAction::findTargetDecision() {
 
     const auto c = character();
     const auto a = e::make_shared<eMoveToAction>(c);
-    const auto aptr = eStdPointer<eMoveToAction>(a);
-    const auto hha = [aptr](eThreadTile* const tile) {
+    // set by the worker thread, read once the search is finished
+    const auto keepLastTurn = std::make_shared<bool>(false);
+    a->setKeepLastTurn(keepLastTurn);
+    const auto hha = [keepLastTurn](eThreadTile* const tile) {
         const bool final = hasTarget(tile);
-        if(final && aptr) {
+        if(final) {
             const auto type = tile->underBuildingType();
             const bool pyramid = eBuilding::sPyramidBuilding(type);
-            if(pyramid) aptr->setRemoveLastTurn(false);
+            if(pyramid) *keepLastTurn = true;
         }
         return final;
     };

@@ -15,11 +15,11 @@ void eBitmapWidget::paintEvent(ePainter& p) {
     const auto tex = texture();
     const int tw = tex->width();
     const int th = tex->height();
-    const SDL_Rect srcRect{0, 0, tw, th};
+    const SDL_Rect srcRect{tex->x(), tex->y(), tw, th};
     const int w = std::round(mult*mScaling*400);
     const int h = std::round(mult*mScaling*300);
     const SDL_Rect dstRect{p.x(), p.y(), w, h};
-    SDL_RenderCopy(p.renderer(), tex->tex(), &srcRect, &dstRect);
+    tex->render(p.renderer(), srcRect, dstRect); // maps logical to HD texels
 }
 
 stdsptr<Texture> eBitmapWidget::texture() const {

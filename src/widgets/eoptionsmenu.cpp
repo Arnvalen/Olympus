@@ -105,8 +105,8 @@ public:
         setWidth(scalePx(60));
         setPressAction([this]() {
             mListening = true;
-            setText("Press key");
-            setTooltip("Press key or DEL to clear");
+            setText("Touche ?");
+            setTooltip("Appuyez sur une touche, ou SUPPR pour effacer");
             fitContent();
             const int minW = scalePx(60);
             if(width() < minW) setWidth(minW);
@@ -135,7 +135,7 @@ private:
         if(name && name[0]) {
             setText(name);
         } else {
-            setText("None");
+            setText("Aucun");
         }
         fitContent();
         const int minW = scalePx(60);
@@ -179,14 +179,14 @@ void clampButtonWidth(FramedButton* const button,
 // buttons), so the whole menu must be torn down and reopened, not just the
 // options dialog rebuilt in place.
 bool reopensMenu(const std::string& label) {
-    return label == "UI scale" ||
-           label == "Top/sidebar factor";
+    return label == "Taille de l'interface" ||
+           label == "Taille des barres";
 }
 
 bool rebuildsChoicePage(const std::string& label) {
-    return label == "Aspect" ||
-           label == "Resolution" ||
-           label == "Display" ||
+    return label == "Format" ||
+           label == "Résolution" ||
+           label == "Affichage" ||
            reopensMenu(label);
 }
 }
@@ -221,7 +221,7 @@ void eOptionsMenu::initialize(const int initialPage) {
     cancel->move(cancel->x() - 2*p, cancel->y() - 2*p);
     cancel->setPressAction([this]() { close(); });
 
-    mMainTitle = new eLabel("General Options", window());
+    mMainTitle = new eLabel("Options générales", window());
     mMainTitle->setFontSizeXL();
     mMainTitle->fitContent();
     f->addWidget(mMainTitle);
@@ -283,35 +283,35 @@ void eOptionsMenu::showPage(const int id) {
     const auto& settings = window()->settings();
 
     // Update page values with current settings
-    if(page.fButtonLabel == "General") {
+    if(page.fButtonLabel == "Général") {
         if(!page.fSliders.empty()) page.fSliders[0].fValue = settings.fKeyScrollSpeed;
         if(page.fCheckboxes.size() >= 1) page.fCheckboxes[0].fValue = settings.fDisableEdgeScroll;
-    } else if(page.fButtonLabel == "Display") {
+    } else if(page.fButtonLabel == "Affichage") {
         for(auto& choice : page.fChoices) {
-            if(choice.fLabel == "Display") {
+            if(choice.fLabel == "Affichage") {
                 choice.fValue = static_cast<int>(settings.fDisplayMode);
-            } else if(choice.fLabel == "UI scale") {
+            } else if(choice.fLabel == "Taille de l'interface") {
                 choice.fValue = static_cast<int>(settings.fUiScale);
-            } else if(choice.fLabel == "Top/sidebar factor") {
+            } else if(choice.fLabel == "Taille des barres") {
                 choice.fValue = Settings::clampTopSidebarScale(
                     settings.fTopSidebarScale);
-            } else if(choice.fLabel == "Resolution") {
+            } else if(choice.fLabel == "Résolution") {
                 for(int i = 0; i < static_cast<int>(choice.fOptions.size()); i++) {
                     if(choice.fOptions[i] == settings.fRes.name()) {
                         choice.fValue = i;
                         break;
                     }
                 }
-            } else if(choice.fLabel == "Filter") {
+            } else if(choice.fLabel == "Filtre") {
                 choice.fValue = static_cast<int>(settings.fInterpolation);
-            } else if(choice.fLabel == "Upscale") {
+            } else if(choice.fLabel == "Agrandissement") {
                 choice.fValue = static_cast<int>(settings.fUpscale);
-            } else if(choice.fLabel == "Upscale factor") {
+            } else if(choice.fLabel == "Facteur d'agrandissement") {
                 choice.fValue = settings.fUpscaleFactor >= 4 ? 2 :
                     (settings.fUpscaleFactor >= 3 ? 1 : 0);
             }
         }
-    } else if(page.fButtonLabel == "Hotkeys") {
+    } else if(page.fButtonLabel == "Raccourcis") {
         page.fHotkeys[0].fValue = settings.fHotkeyGameMenu;
         page.fHotkeys[1].fValue = settings.fHotkeyPause;
         page.fHotkeys[3].fValue = settings.fHotkeySpeedUp;
@@ -348,7 +348,7 @@ void eOptionsMenu::showPage(const int id) {
         page.fHotkeys[39].fValue = settings.fHotkeyMenuTab9;
         page.fHotkeys[40].fValue = settings.fHotkeyMenuTab10;
         page.fHotkeys[41].fValue = settings.fHotkeyMenuTab11;
-    } else if(page.fButtonLabel == "Gameplay") {
+    } else if(page.fButtonLabel == "Jeu") {
         if(page.fCheckboxes.size() >= 1) page.fCheckboxes[0].fValue = settings.fWarehouseDefaultAcceptNone;
         if(page.fCheckboxes.size() >= 2) page.fCheckboxes[1].fValue = settings.fDoubleCartCapacity;
         if(page.fCheckboxes.size() >= 3) page.fCheckboxes[2].fValue = settings.fAgorasTakeFromTradingPosts;
@@ -357,7 +357,7 @@ void eOptionsMenu::showPage(const int id) {
         if(page.fCheckboxes.size() >= 6) page.fCheckboxes[5].fValue = settings.fPopupForRequests;
         if(page.fCheckboxes.size() >= 7) page.fCheckboxes[6].fValue = settings.fPopupForTributes;
         if(page.fCheckboxes.size() >= 8) page.fCheckboxes[7].fValue = settings.fPopupForTroops;
-    } else if(page.fButtonLabel == "Sound") {
+    } else if(page.fButtonLabel == "Son") {
         if(page.fSliders.size() >= 1) page.fSliders[0].fValue = settings.fGeneralVolume;
         if(page.fSliders.size() >= 2) page.fSliders[1].fValue = settings.fMusicVolume;
         if(page.fSliders.size() >= 3) page.fSliders[2].fValue = settings.fVoiceVolume;

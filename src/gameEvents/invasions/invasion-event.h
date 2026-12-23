@@ -56,6 +56,10 @@ public:
     eDate firstWarning() const { return mFirstWarning; }
     bool warned() const { return mWarned; }
 
+    // Escort of the transports when the invasion comes by sea.
+    int warships() const { return mWarships; }
+    void setWarships(const int n) { mWarships = n; }
+
     bool hardcoded() const { return mHardcoded; }
     void setHardcoded(const bool h) { mHardcoded = h; }
 
@@ -100,6 +104,7 @@ private:
     std::vector<eInvasionHandler*> mHandlers;
 
     bool mHardcoded = true;
+    int mWarships = 0;
 
     stdptr<PlayerConquestEvent> mConquestEvent;
     eEnlistedForces mForces;

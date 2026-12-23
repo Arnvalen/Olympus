@@ -49,6 +49,7 @@ public:
                const stdsptr<WalkableObject>& moveWalkable = nullptr,
                const eTileGetter& endTile = nullptr);
 
+    void setKeepLastTurn(const std::shared_ptr<bool>& k) { mKeepLastTurn = k; }
     void setRemoveLastTurn(const bool r)
     { mRemoveLastTurn = r; }
 
@@ -95,6 +96,7 @@ private:
     eStateRelevance mRelevance = eStateRelevance::all;
     eAction mFoundAction;
     eAction mFindFailAction;
+    std::shared_ptr<bool> mKeepLastTurn;
     bool mRemoveLastTurn = false;
     bool mWait = true;
     bool mDiagonalOnly = false;

@@ -469,6 +469,7 @@ public:
     void addGameEvent(eGameEvent* const e);
     void removeGameEvent(eGameEvent* const e);
     eGameEvent* eventWithRuntimeId(int id) const;
+    const std::vector<eGameEvent*>& allGameEvents() const { return mAllGameEvents; }
 
     using eGoals = std::vector<stdsptr<eEpisodeGoal>>;
     const eGoals& goals() const { return mGoals; }

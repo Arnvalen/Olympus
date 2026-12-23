@@ -27,6 +27,7 @@ bool sCanAttackCharacter(const eCharacter* const c) {
     const auto type = c->type();
     return type == eCharacterType::wolf ||
            type == eCharacterType::enemyBoat ||
+           type == eCharacterType::enemyWarship ||
            type == eCharacterType::trireme ||
            c->isImmortal();
 }
@@ -337,7 +338,8 @@ LookForEnemyState FightingAction::lookForEnemy(const int by) {
                     ct == eCharacterType::atlanteanArcher ||
                     ct == eCharacterType::phoenicianArcher ||
                     ct == eCharacterType::persianArcher ||
-                    ct == eCharacterType::trireme) {
+                    ct == eCharacterType::trireme ||
+                    ct == eCharacterType::enemyWarship) {
                     Missile::sCreate<ArrowMissile>(brd, tx, ty, 0.5,
                                                      ttx, tty, 0.5, 0.25*dist);
                 } else if(ct == eCharacterType::trojanSpearthrower ||
@@ -469,6 +471,7 @@ LookForEnemyState FightingAction::lookForEnemy(const int by) {
                         if(cc->isImmortal()) {
                             thirdOption = cc;
                         } else if(cctype == eCharacterType::enemyBoat ||
+                                   cctype == eCharacterType::enemyWarship ||
                                    cctype == eCharacterType::trireme) {
                             secondOption = cc;
                         }
@@ -531,6 +534,7 @@ LookForEnemyState FightingAction::lookForEnemy(const int by) {
                             if(cc->isImmortal()) {
                                 thirdOption = cc;
                             } else if(cctype == eCharacterType::enemyBoat ||
+                                   cctype == eCharacterType::enemyWarship ||
                                        cctype == eCharacterType::trireme) {
                                 secondOption = cc;
                             }

@@ -69,6 +69,37 @@ void SoldierAction::increment(const int by)
     const auto s = static_cast<eSoldier *>(character());
     const auto b = s->banner();
     const bool bannerEnemy = b && b->type() == eBannerType::enemy;
+
+    // The company was sent away or dismissed: its banner is no place to go back
+    // to. A soldier whose walk was cut short takes it up again, otherwise he
+    // would stand on the map until the company returns.
+    const bool leaving = b && b->isAbroad() && !b->militaryAid();
+    const bool dismissed = b && !bannerEnemy && !leaving && b->isHome();
+    if (leaving || dismissed)
+    {
+        if (leaving && mDepartDelay > 0)
+        {
+            mDepartDelay -= by;
+            if (mDepartDelay > 0)
+                return;
+            mDepartDelay = 0;
+            goAbroad();
+            return;
+        }
+        if (isAttacking())
+            cancelAttack();
+        const auto stage = leaving ? SoldierActionStage::abroad : SoldierActionStage::home;
+        if (mStage != stage || !currentAction())
+        {
+            if (leaving)
+                goAbroad();
+            else
+                goHome();
+            return;
+        }
+        return eComplexAction::increment(by);
+    }
+
     const bool enNear = bannerEnemy ? false : (b ? b->enemyNear(by) : false);
 
     mFollowDirectorCooldown -= by;
@@ -518,6 +549,9 @@ void SoldierAction::goHome()
                          eStateRelevance::terrain);
     a->setFailAction(finishAct);
     a->setFinishAction(finishAct);
+    a->setFindFailAction([cptr]()
+                         {
+        if(cptr) cptr->kill(); });
     a->setFoundAction([tptr, cptr]()
                       {
         if(!cptr) return;

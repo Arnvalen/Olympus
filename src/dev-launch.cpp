@@ -1,4 +1,6 @@
 #include "dev-launch.h"
+#include "dev-soak.h"
+#include "dev-city.h"
 
 #include "debug/perf-probe.h"
 #include "buildings/ebuilding.h"
@@ -7,9 +9,12 @@
 #include <vector>
 
 #include "engine/eworlddirection.h"
+#include "engine/ecampaign.h"
+#include "game-dir.h"
 #include "language.h"
 #include "main-window.h"
 #include "widgets/game-widget.h"
+#include "widgets/ebitmapwidget.h"
 #include "widgets/erosterofleaders.h"
 #include "widgets/eworldwidget.h"
 
@@ -178,6 +183,8 @@ void startDirectionCycle(MainWindow& window)
     window.addSlot(*tick);
 }
 
+}
+
 bool saveRendererShot(MainWindow& window, const std::string& path)
 {
     if(path.empty()) return false;
@@ -216,6 +223,8 @@ bool saveRendererShot(MainWindow& window, const std::string& path)
     printf("dev-world-map-shot: saved %s (%dx%d)\n", path.c_str(), w, h);
     return true;
 }
+
+namespace {
 
 void saveWorldShotWhenReady(MainWindow& window, const std::string& path,
                             const std::string& clickCity)
@@ -276,6 +285,71 @@ void saveTradeMenuShotWhenReady(MainWindow& window, const std::string& path)
     window.addSlot(*tick);
 }
 
+void startCityShot(MainWindow& window, const DevLaunchOptions& options)
+{
+    if(options.fCityShotPak == "menu") { // whatever a normal start shows
+        const auto frames = std::make_shared<int>(0);
+        const auto tick = std::make_shared<eSlot>();
+        *tick = [&window, options, frames, tick]() {
+            if(*frames == 100) {
+                if(options.fUi == "chooser") window.showChooseGameEditMenu();
+                if(options.fUi == "mainmenu") window.showMainMenu();
+                if(options.fUi == "loading") window.startGameAction([]() {});
+                if(options.fUi == "options") window.showOptionsMenu();
+                if(options.fUi.rfind("bitmap", 0) == 0) { // campaign illustration
+                    const auto b = new eBitmapWidget(&window);
+                    b->setBitmap(atoi(options.fUi.c_str() + 6));
+                    b->setNoPadding();
+                    b->fitContent();
+                    window.currentWidget()->addWidget(b);
+                }
+            }
+            if(++*frames >= 240) {
+                saveRendererShot(window, options.fCityShotPath);
+                window.quit();
+                return;
+            }
+            window.addSlot(*tick);
+        };
+        window.addSlot(*tick);
+        return;
+    }
+    const auto c = std::make_shared<eCampaign>();
+    c->readPak("", GameDir::path("Adventures/" + options.fCityShotPak));
+    c->startEpisode();
+    GameWidgetSettings settings;
+    settings.fPaused = false;
+    window.startGameAction(c, settings);
+    const auto frames = std::make_shared<int>(0);
+    const auto tick = std::make_shared<eSlot>();
+    *tick = [&window, options, frames, tick]() {
+        const auto gw = window.gameWidget();
+        if(gw && window.currentWidget() == gw) {
+            if(++*frames == 5) gw->setZoomForDev(options.fCityShotZoom);
+            if(*frames == 200 && options.fUi == "world") {
+                window.showWorld();
+                saveWorldShotWhenReady(window, options.fCityShotPath, "");
+                return;
+            }
+            if(*frames == 200 && !options.fUi.empty()) gw->openUiForDev(options.fUi);
+            const bool stamp = !options.fCityShotStamp.empty();
+            if(stamp && *frames == 10) gw->buildStampForDev(options.fCityShotStamp);
+            if(*frames == 60) {
+                PerfProbe::sEnabled = true;
+                PerfProbe::reset();
+            }
+            if(*frames >= (stamp && options.fUi.empty() ? 2400 : 240)) {
+                printf("%s", PerfProbe::report("dev-city-shot").c_str());
+                saveRendererShot(window, options.fCityShotPath);
+                window.quit();
+                return;
+            }
+        }
+        window.addSlot(*tick);
+    };
+    window.addSlot(*tick);
+}
+
 }
 
 void applyDevLaunchOptions(MainWindow& window,
@@ -283,11 +357,36 @@ void applyDevLaunchOptions(MainWindow& window,
 {
     if(!options.fLoadRecent && !options.fCycleDirs &&
        !options.fWorldMap && !options.fPerf &&
-       options.fTradeMenuShotPath.empty()) return;
+       options.fTradeMenuShotPath.empty() &&
+       options.fCityShotPath.empty() && options.fSoakPak.empty() &&
+       options.fDevCityPak.empty()) return;
     const auto launch = std::make_shared<eSlot>();
     *launch = [&window, options, launch]() {
         if(!Language::loaded()) {
             window.addSlot(*launch);
+            return;
+        }
+        if(!options.fDevCityPak.empty()) {
+            DevCityOptions city;
+            city.fPak = options.fDevCityPak;
+            city.fYears = options.fDevCityYears;
+            city.fBlocks = options.fDevCityBlocks;
+            city.fArmy = options.fDevCityArmy;
+            city.fStamp = options.fCityShotStamp;
+            city.fShots = options.fDevCityShots;
+            startDevCity(window, city);
+            return;
+        }
+        if(!options.fSoakPak.empty()) {
+            DevSoakOptions soak;
+            soak.fPak = options.fSoakPak;
+            soak.fYears = options.fSoakYears;
+            soak.fStamp = options.fCityShotStamp;
+            startDevSoak(window, soak);
+            return;
+        }
+        if(!options.fCityShotPath.empty()) {
+            startCityShot(window, options);
             return;
         }
         const bool wantLoad = options.fLoadRecent || options.fWorldMap;

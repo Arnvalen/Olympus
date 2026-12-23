@@ -10,6 +10,7 @@
 #include "buildings/ehippodrome.h"
 #include "fileIO/save-archive.h"
 #include "characters/soldier-banner.h"
+#include "buildings/etriremewharf.h"
 
 void BoardCity::serialize(SaveArchive& ar) {
     ar.field("id", mId);
@@ -200,6 +201,35 @@ void BoardCity::serialize(SaveArchive& ar) {
                         s->serialize(itemAr);
                     });
             }
+        }
+    }
+
+    // triremeBanners: the armies abroad refer to them
+    {
+        int count = ar.writing() ? static_cast<int>(mTriremeBanners.size()) : -1;
+        ar.field("triremeBanners.count", count);
+        for(int i = 0; i < count; i++) {
+            ar.archiveField(("triremeBanner." + std::to_string(i)).c_str(),
+                [this, i](SaveArchive& itemAr) {
+                    if(itemAr.reading()) {
+                        const auto b = e::make_shared<SoldierBanner>(eBannerType::trireme, mBoard);
+                        b->serialize(itemAr);
+                        mTriremeBanners.push_back(b);
+                    } else {
+                        mTriremeBanners[i]->serialize(itemAr);
+                    }
+                });
+        }
+        if(ar.reading() && count < 0) {
+            // Older saves lost the ships abroad: bring them home.
+            ar.addPostFunc([this]() {
+                const auto buildings = mTimedBuildings;
+                for(const auto b : buildings) {
+                    if(b->type() != eBuildingType::triremeWharf) continue;
+                    const auto w = static_cast<eTriremeWharf*>(b);
+                    if(w->abroad()) w->triremeCameBack();
+                }
+            }, "BoardCity::triremesAbroad");
         }
     }
 

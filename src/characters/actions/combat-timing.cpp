@@ -18,6 +18,7 @@ int sMeleeAnimationMs(const eCharacterType type) {
     case eCharacterType::chariotPoseidon:
         return 240;
     case eCharacterType::trireme:
+    case eCharacterType::enemyWarship:
         return 240;
     case eCharacterType::hydra:
         return 460;
@@ -50,8 +51,9 @@ int sMeleeAnimationMs(const eCharacterType type) {
 }
 
 int CombatTiming::meleeCycleMs(const eCharacter& c) {
-    const int freq = c.attackFreq();
-    if(freq > 0) return freq * 10;
+    // Not from the figure table: its column "j - Frequency" is the share of each
+    // troop type in an army (60+20+20 for Greeks, 50+20+30 for Trojans, 100 for
+    // Ares' warriors), and is 0 for the player's own soldiers.
     return sMeleeAnimationMs(c.type());
 }
 

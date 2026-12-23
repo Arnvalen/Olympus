@@ -4,6 +4,8 @@
 
 #include "language.h"
 #include "widgets/eswitchbutton.h"
+#include "widgets/evaluebutton.h"
+#include "widgets/elabeledwidget.h"
 
 void eInvasionEventWidget::initialize(eInvasionEvent* const e) {
     const int p = padding();
@@ -20,6 +22,17 @@ void eInvasionEventWidget::initialize(eInvasionEvent* const e) {
     mHardcoded = e->hardcoded();
     hardcodedButton->setValue(mHardcoded ? 0 : 1);
     addWidget(hardcodedButton);
+
+    // escort, used when the invasion comes by sea (points 9 to 16)
+    const auto warshipsL = new eLabeledWidget(window());
+    const auto warshipsB = new eValueButton(window());
+    warshipsB->setValueChangeAction([e](const int n) {
+        e->setWarships(n);
+    });
+    warshipsB->initialize(0, 200);
+    warshipsB->setValue(e->warships());
+    warshipsL->setup(Language::text("warships") + ":", warshipsB);
+    addWidget(warshipsL);
 
     stackVertically(p);
     fitContent();

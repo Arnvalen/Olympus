@@ -2,6 +2,7 @@
 
 #include "textures/game-textures.h"
 #include "numbers.h"
+#include "engine/vanilla-stats.h"
 #include "fileIO/save-archive.h"
 
 eAmazon::eAmazon(GameBoard& board) :
@@ -24,12 +25,18 @@ void eAmazon::setIsArcher(const bool a) {
         setAttack(Numbers::sHopliteAttack);
         setHP(Numbers::sHopliteHP);
     }
+    // archers and warriors have their own rows in the original figure table
+    VanillaStats::applyForCity(*this, getBoard());
 }
 
 void eAmazon::serializeFields(SaveArchive& ar) {
     eSoldier::serializeFields(ar);
     bool archer = mIsArcher;
     ar.field("archer", archer);
-    if(ar.reading()) setIsArcher(archer);
+    if(ar.reading()) {
+        const double wounds = hp(); // just read, do not heal on load
+        setIsArcher(archer);
+        setHP(wounds);
+    }
 }
 

@@ -77,8 +77,11 @@ protected:
 
     virtual void startResourceAction(const eCartTask& task);
     void finishResourceAction(const eCartTask& task);
-    virtual bool acceptsTargetForTask(const eCartTask& task,
-                                      const eThreadBuilding& target) const;
+    // A plain function: it is called on a worker thread, without this cart.
+    using eTargetFilter = bool (*)(const bool storageHome,
+                                   const eCartTask& task,
+                                   const eThreadBuilding& target);
+    virtual eTargetFilter targetFilter() const;
 
     void serializeFields(SaveArchive& ar) override;
     void resumeFromSavedState() override;

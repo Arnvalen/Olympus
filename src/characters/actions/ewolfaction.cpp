@@ -291,17 +291,12 @@ void eWolfAction::moveToRetaliationTarget()
     const auto c = character();
     const stdptr<eCharacter> cptr(c);
     const stdptr<eWolfAction> actionPtr(this);
-    const stdptr<eCharacter> targetPtr(mRetaliationTarget.get());
 
     const auto targetTile = mRetaliationTarget->tile();
     const int tx = targetTile ? targetTile->x() : 0;
     const int ty = targetTile ? targetTile->y() : 0;
-    const auto final = [targetPtr, tx, ty](eThreadTile* const t) {
-        if(targetPtr && targetPtr->tile()) {
-            const auto tt = targetPtr->tile();
-            return abs(t->x() - tt->x()) <= 1 &&
-                   abs(t->y() - tt->y()) <= 1;
-        }
+    // runs on a worker thread: must not look at the target itself
+    const auto final = [tx, ty](eThreadTile* const t) {
         return abs(t->x() - tx) <= 1 &&
                abs(t->y() - ty) <= 1;
     };

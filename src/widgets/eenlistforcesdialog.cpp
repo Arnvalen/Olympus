@@ -612,7 +612,7 @@ void eEnlistForcesDialog::initialize(
     const auto strVsLabel = new eLabel(window());
     strVsLabel->setNoPadding();
     strVsLabel->setFontSizeS();
-    strVsLabel->setText(" win chance");
+    strVsLabel->setText(" de chances");
     strVsLabel->fitContent();
     const auto strEnemyLabel = new eLabel(window());
     strEnemyLabel->setNoPadding();
@@ -665,7 +665,7 @@ void eEnlistForcesDialog::initialize(
         const int winPct = Rand::combatChancePercent(ps, mEnemyStr);
         strPlayerLabel->setText(std::to_string(winPct) + "%");
         strPlayerLabel->fitContent();
-        strVsLabel->setText(" win chance");
+        strVsLabel->setText(" de chances");
         strVsLabel->fitContent();
         strEnemyLabel->setText("");
         strEnemyLabel->fitContent();

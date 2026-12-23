@@ -28,7 +28,7 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
     mSpacing = 2*mult;
 
     const auto w0 = new eActionListWidget(window());
-    w0->addAction("Apply", [this]() {
+    w0->addAction("Appliquer", [this]() {
         mBrushType = eBrushType::apply;
     }, [this]() {
         return mBrushType == eBrushType::apply;
@@ -57,29 +57,29 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
     const auto w1 = new eWidget(window());
 
     const auto w2 = new eActionListWidget(window());
-    w2->addAction("Forest", [this]() {
+    w2->addAction("Forêt", [this]() {
         mMode = eTerrainEditMode::forest;
     });
-    w2->addAction("Chopped Forest", [this]() {
+    w2->addAction("Forêt coupée", [this]() {
         mMode = eTerrainEditMode::choppedForest;
     });
-    w2->addAction("Rainforest", [this]() {
+    w2->addAction("Forêt tropicale", [this]() {
         mMode = eTerrainEditMode::rainforest;
     });
-    w2->addAction("Normal Forest", [this]() {
+    w2->addAction("Forêt normale", [this]() {
         mMode = eTerrainEditMode::normalForest;
     });
     w2->stackVertically(mSpacing);
     w2->fitContent();
 
     const auto w3 = new eActionListWidget(window());
-    w3->addAction("Water", [this]() {
+    w3->addAction("Eau", [this]() {
         mMode = eTerrainEditMode::water;
     });
-    w3->addAction("Beach", [this]() {
+    w3->addAction("Plage", [this]() {
         mMode = eTerrainEditMode::beach;
     });
-    w3->addAction("Marsh", [this]() {
+    w3->addAction("Marais", [this]() {
         mMode = eTerrainEditMode::marsh;
     });
     w3->stackVertically(mSpacing);
@@ -87,51 +87,51 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
 
     const auto w4 = new eWidget(window());
     const auto w5 = new eActionListWidget(window());
-    w5->addAction("Fish", [this]() {
+    w5->addAction("Poissons", [this]() {
         mMode = eTerrainEditMode::fish;
     });
-    w5->addAction("Urchin", [this]() {
+    w5->addAction("Oursins", [this]() {
         mMode = eTerrainEditMode::urchin;
     });
     w5->stackVertically(mSpacing);
     w5->fitContent();
 
     const auto w6 = new eActionListWidget(window());
-    w6->addAction("Flat Rock", [this]() {
+    w6->addAction("Rocher plat", [this]() {
         mMode = eTerrainEditMode::flatStones;
     });
-    w6->addAction("Tall Rock", [this]() {
+    w6->addAction("Haut rocher", [this]() {
         mMode = eTerrainEditMode::tallStones;
     });
-    w6->addAction("Marble", [this]() {
+    w6->addAction("Marbre", [this]() {
         mMode = eTerrainEditMode::marble;
     });
-    w6->addAction("Black Marble", [this]() {
+    w6->addAction("Marbre noir", [this]() {
         mMode = eTerrainEditMode::blackMarble;
     });
-    w6->addAction("Copper Ore", [this]() {
+    w6->addAction("Minerai de cuivre", [this]() {
         mMode = eTerrainEditMode::bronze;
     });
-    w6->addAction("Silver Ore", [this]() {
+    w6->addAction("Minerai d'argent", [this]() {
         mMode = eTerrainEditMode::silver;
     });
-    w6->addAction("Orichalc", [this]() {
+    w6->addAction("Orichalque", [this]() {
         mMode = eTerrainEditMode::orichalc;
     });
     w6->stackVertically(mSpacing);
     w6->fitContent();
 
     const auto w7 = new eActionListWidget(window());
-    w7->addAction("Scrub", [this]() {
+    w7->addAction("Broussailles", [this]() {
         mMode = eTerrainEditMode::scrub;
     });
-    w7->addAction("Scrub area", [this]() {
+    w7->addAction("Zone de broussailles", [this]() {
         mMode = eTerrainEditMode::scrubArea;
     });
-    w7->addAction("Remove crub", [this]() {
+    w7->addAction("Ôter broussailles", [this]() {
         mMode = eTerrainEditMode::removeScrub;
     });
-    w7->addAction("Soften Scrub", [this]() {
+    w7->addAction("Adoucir broussailles", [this]() {
         mMode = eTerrainEditMode::softenScrub;
     });
     w7->stackVertically(mSpacing);
@@ -150,10 +150,10 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
     w8->addAction(Language::zeusText(48, 15), [this]() {
         mMode = eTerrainEditMode::lowerHigh;
     });
-    w8->addAction("Level Out", [this]() {
+    w8->addAction("Niveler", [this]() {
         mMode = eTerrainEditMode::levelOut;
     });
-    w8->addAction("Reset Elevation", [this]() {
+    w8->addAction("Relief à zéro", [this]() {
         mMode = eTerrainEditMode::resetElev;
     });
     w8->addAction(Language::zeusText(48, 18), [this]() {
@@ -284,11 +284,11 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
         return b != nullptr;
     });
     {
-        mW12->addAction("Assign All", [this, board]() {
+        mW12->addAction("Tout attribuer", [this, board]() {
             const auto cid = static_cast<eCityId>(mModeId);
             board->assignAllTerritory(cid);
         });
-        mW12->addAction("Neutral Territory", [this]() {
+        mW12->addAction("Territoire neutre", [this]() {
             mMode = eTerrainEditMode::cityTerritory;
             mModeId = static_cast<int>(eCityId::neutralFriendly);
         });
@@ -444,7 +444,7 @@ void eTerrainEditMenu::updateCitiesOnBoard(GameBoard& board) {
     const auto cids = board.citiesOnBoard();
     for(const auto cid : cids) {
         const auto name = board.cityName(cid);
-        const auto w = mW12->addAction(name + " Territory", [this, cid]() {
+        const auto w = mW12->addAction("Territoire : " + name, [this, cid]() {
             mMode = eTerrainEditMode::cityTerritory;
             mModeId = static_cast<int>(cid);
         });

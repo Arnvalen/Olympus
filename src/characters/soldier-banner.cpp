@@ -40,6 +40,7 @@ bool canAttackCharacter(const eCharacter* const c) {
     const auto type = c->type();
     return type == eCharacterType::wolf ||
            type == eCharacterType::enemyBoat ||
+           type == eCharacterType::enemyWarship ||
            type == eCharacterType::trireme ||
            c->isImmortal();
 }
@@ -375,9 +376,23 @@ void SoldierBanner::goAbroad() {
     mTile = nullptr;
 }
 
+void SoldierBanner::resumeGoAbroad() {
+    if(!mAbroad) return goAbroad();
+    const auto soldiers = mSoldiers; // a failed walk may remove a soldier
+    for(const auto s : soldiers) {
+        if(!s || s->dead()) continue;
+        const auto a = s->soldierAction();
+        if(!a || a->currentAction()) continue;
+        a->setDepartDelay(0);
+        a->goAbroad();
+    }
+}
+
 void SoldierBanner::backFromAbroad(int& wait) {
     if(!mAbroad) return;
-    if(mCount <= 0) {
+    // A temple refills its companies, even one lost abroad to the last man.
+    const bool temple = mType == eBannerType::amazon || mType == eBannerType::aresWarrior;
+    if(mCount <= 0 && !temple) {
         const auto tptr = ref<SoldierBanner>();
         mBoard.unregisterSoldierBanner(tptr);
         return;

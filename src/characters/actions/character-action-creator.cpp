@@ -58,6 +58,7 @@
 #include "eattackcityaction.h"
 
 #include "etriremeaction.h"
+#include "eenemywarshipaction.h"
 
 stdsptr<eCharacterAction> eCharacterAction::sCreate(
         eCharacter* const c, const eCharActionType type) {
@@ -180,6 +181,8 @@ stdsptr<eCharacterAction> eCharacterAction::sCreate(
 
     case eCharActionType::triremeAction:
         return e::make_shared<eTriremeAction>(nullptr, c);
+    case eCharActionType::enemyWarshipAction:
+        return e::make_shared<eEnemyWarshipAction>(c);
     }
     return nullptr;
 }

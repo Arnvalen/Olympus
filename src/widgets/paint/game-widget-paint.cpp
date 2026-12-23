@@ -1,3 +1,4 @@
+#include "textures/hd-pack.h"
 #include "widgets/game-widget.h"
 #include "widgets/etilepainter.h"
 
@@ -81,13 +82,24 @@ void GameWidget::paintEvent(ePainter &p)
     const int outputH = height();
     if (!mWorldTex || mWorldTex->width() != w || mWorldTex->height() != h) {
         mWorldTex = std::make_shared<Texture>();
-        mWorldTex->create(r, w, h);
-        SDL_SetTextureScaleMode(mWorldTex->tex(), SDL_ScaleModeNearest);
+        // The city is drawn at HD density in unchanged logical coordinates, so
+        // zooming in reveals the HD sprites' detail.
+        SDL_RendererInfo info;
+        int hd = HdPack::available("Zeus_Terrain") ? HdPack::kScale : 1;
+        if(SDL_GetRendererInfo(r, &info) == 0 && info.max_texture_width > 0 &&
+           (w * hd > info.max_texture_width || h * hd > info.max_texture_height)) {
+            hd = 1;
+        }
+        if(!mWorldTex->create(r, w, h, hd)) mWorldTex->create(r, w, h);
+        SDL_SetTextureScaleMode(mWorldTex->tex(), mWorldTex->hdScale() > 1 ?
+                                    SDL_ScaleModeLinear : SDL_ScaleModeNearest);
     }
     // Remember the active target (the whole-frame texture set by emainwindow) so we
     // can restore it after rendering the world into mWorldTex.
     SDL_Texture* const prevTarget = SDL_GetRenderTarget(r);
     mWorldTex->setAsRenderTarget(r);
+    const int hd = mWorldTex->hdScale();
+    SDL_RenderSetScale(r, float(hd), float(hd)); // kept per target by SDL >= 2.0.22
     SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
     SDL_RenderClear(r);
 
@@ -1510,7 +1522,6 @@ void GameWidget::paintEvent(ePainter &p)
                         return false;
                     }();
                     const bool charHighlighted = walkerSelected || patrolerSelected || destWalkerSelected;
-                    const bool charDead = c->dead();
                     const auto drawCharTex = [&](const std::shared_ptr<Texture>& t,
                                                  const double cx, const double cy,
                                                  const bool drawDot) {
@@ -1519,9 +1530,7 @@ void GameWidget::paintEvent(ePainter &p)
                         const double offY = mTileH*t->offsetY()/30.;
                         const int dx = std::round(mDX + 0.5*(cx - cy)*mTileW - offX);
                         const int dy = std::round(mDY + 0.5*(cx + cy)*mTileH - offY);
-                        if(charDead) {
-                            t->setColorMod(255, 0, 0);
-                        } else if(charHighlighted) {
+                        if(charHighlighted) {
                             t->setColorMod(selectedWalkerColor.r,
                                            selectedWalkerColor.g,
                                            selectedWalkerColor.b);
@@ -1529,7 +1538,7 @@ void GameWidget::paintEvent(ePainter &p)
                             t->setColorMod(hr, hg, hb);
                         }
                         t->render(r, dx, dy, false);
-                        if(charDead || charHighlighted || hover) t->clearColorMod();
+                        if(charHighlighted || hover) t->clearColorMod();
                         if(charHighlighted && drawDot) {
                             trackingBoxes.push_back({dx, dy});
                         }
@@ -2310,8 +2319,10 @@ void GameWidget::paintEvent(ePainter &p)
         tp.drawTexture(sx, sy, tex);
     }
 
-    paintInvasionDebugTargets(*mBoard, mViewedCityId, p,
-                              mTileW, mTileH, mAnimFrame);
+    static const bool debugInvasions = getenv("OLYMPUS_DEBUG_INVASIONS");
+    if (debugInvasions)
+        paintInvasionDebugTargets(*mBoard, mViewedCityId, p,
+                                  mTileW, mTileH, mAnimFrame);
 
     if (mRightFormationFacing)
     {
@@ -2528,7 +2539,7 @@ void GameWidget::paintEvent(ePainter &p)
     const int srcH = std::round(h / mZoom);
     const int srcX = (w - srcW) / 2;
     const int srcY = (h - srcH) / 2;
-    const SDL_Rect srcRect{srcX, srcY, srcW, srcH};
+    const SDL_Rect srcRect{srcX * hd, srcY * hd, srcW * hd, srcH * hd};
     const SDL_Rect dstRect{0, 0, outputW, outputH};
 
     // Restore the frame target and blit the zoomed/scrolled city into it. The
@@ -2541,27 +2552,27 @@ void GameWidget::paintEvent(ePainter &p)
         const bool fullSource = srcX == 0 && srcY == 0 &&
                                 srcW == w && srcH == h;
         if(fullSource &&
-           applyTexturePostprocess(r, mWorldTex->tex(), w, h, true)) {
+           applyTexturePostprocess(r, mWorldTex->tex(), w * hd, h * hd, true)) {
             // The shader wrote the city straight to the backbuffer.
         } else {
             if(!mWorldShaderTex ||
-               mWorldShaderTex->width() != srcW ||
-               mWorldShaderTex->height() != srcH) {
+               mWorldShaderTex->width() != srcRect.w ||
+               mWorldShaderTex->height() != srcRect.h) {
                 mWorldShaderTex = std::make_shared<Texture>();
-                mWorldShaderTex->create(r, srcW, srcH);
+                mWorldShaderTex->create(r, srcRect.w, srcRect.h);
                 SDL_SetTextureScaleMode(mWorldShaderTex->tex(), SDL_ScaleModeNearest);
                 SDL_SetTextureBlendMode(mWorldShaderTex->tex(), SDL_BLENDMODE_NONE);
             }
             mWorldShaderTex->setAsRenderTarget(r);
             SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
             SDL_RenderClear(r);
-            const SDL_Rect shaderDstRect{0, 0, srcW, srcH};
+            const SDL_Rect shaderDstRect{0, 0, srcRect.w, srcRect.h};
             const int copyWorldResult = SDL_RenderCopy(
                 r, mWorldTex->tex(), &srcRect, &shaderDstRect);
             SDL_RenderFlush(r);
             SDL_SetRenderTarget(r, prevTarget);
             if(copyWorldResult != 0 ||
-               !applyTexturePostprocess(r, mWorldShaderTex->tex(), srcW, srcH, true)) {
+               !applyTexturePostprocess(r, mWorldShaderTex->tex(), srcRect.w, srcRect.h, true)) {
                 SDL_RenderCopy(r, mWorldTex->tex(), &srcRect, &dstRect);
             }
         }

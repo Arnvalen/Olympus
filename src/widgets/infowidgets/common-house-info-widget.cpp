@@ -104,37 +104,37 @@ void CommonHouseInfoWidget::initialize(eHouseBase* const house) {
     const auto sh = dynamic_cast<SmallHouse*>(house);
     if(sh && miss != eHouseMissing::nothing &&
        (sh->devolveDelay() > 0 || sh->evictDelay() > 0)) {
-        msg = "This house is devolving. It needs ";
+        msg = "Cette habitation se dégrade. Il lui faut ";
         switch(miss) {
         case eHouseMissing::food:
-            msg += "food.";
+            msg += "de la nourriture.";
             break;
         case eHouseMissing::water:
-            msg += "water.";
+            msg += "de l'eau.";
             break;
         case eHouseMissing::fleece:
-            msg += "fleece.";
+            msg += "de la laine.";
             break;
         case eHouseMissing::oil:
-            msg += "olive oil.";
+            msg += "de l'huile d'olive.";
             break;
         case eHouseMissing::venues:
-            msg += "venues.";
+            msg += "plus de culture.";
             break;
         case eHouseMissing::appeal:
-            msg += "appeal.";
+            msg += "plus de cachet.";
             break;
         case eHouseMissing::wine:
-            msg += "wine.";
+            msg += "du vin.";
             break;
         case eHouseMissing::arms:
-            msg += "armor.";
+            msg += "des armures.";
             break;
         case eHouseMissing::horse:
-            msg += "horses.";
+            msg += "des chevaux.";
             break;
         case eHouseMissing::nothing:
-            msg += "nothing.";
+            msg += "rien.";
             break;
         }
     } else {
@@ -295,7 +295,7 @@ void CommonHouseInfoWidget::initialize(eHouseBase* const house) {
             return std::string(nm) + ":" + (has > 0 ? "+" + std::to_string(pts) : std::string("-"));
         };
 
-        std::string s = "Culture: " + std::to_string(total) + "  " +
+        std::string s = "Culture : " + std::to_string(total) + "  " +
                         part(phiA, phi, 15) + " " +
                         part(actA, act, 25) + " " +
                         part(athA, ath, 20) + " " +
@@ -317,11 +317,11 @@ void CommonHouseInfoWidget::initialize(eHouseBase* const house) {
         const int maxLvl = isElite ? 3 : 6;
         const auto pid = board.cityIdToPlayerId(house->cityId());
         const auto diff = board.difficulty(pid);
-        std::string ds = "Desirability: " +
+        std::string ds = "Cachet : " +
                          std::to_string(static_cast<int>(appeal));
         if(level < maxLvl) {
             const auto req = DifficultyHelpers::houseLevelReq(diff, isElite, level);
-            ds += " / evolve " + std::to_string(req.fAppE);
+            ds += " / évolue à " + std::to_string(req.fAppE);
         } else {
             ds += " / max";
         }

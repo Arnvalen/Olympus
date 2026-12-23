@@ -24,7 +24,7 @@ void eMainMenu::initialize(const eAction& continueGameA,
     mButtons = new eWidget(w);
     addWidget(mButtons);
 
-    const auto continueGame = addPlainButton("Continue Adventure", continueGameA,
+    const auto continueGame = addPlainButton("Continuer", continueGameA,
                                              mButtons, w);
     continueGame->setEnabled(continueGameEnabled);
     addFramedButton(Language::zeusText(1, 1), newGameA, mButtons, w);

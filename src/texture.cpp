@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "text/game-text.h"
+
 Texture::Texture() {}
 
 Texture::~Texture() {
@@ -11,6 +13,7 @@ Texture::~Texture() {
 void Texture::reset() {
     if(mTex) SDL_DestroyTexture(mTex);
     mTex = nullptr;
+    mHdScale = 1;
     mWidth = 0;
     mHeight = 0;
     mAlpha = 255;
@@ -20,11 +23,14 @@ void Texture::reset() {
 }
 
 bool Texture::create(SDL_Renderer* const r,
-                      const int width, const int height) {
+                      const int width, const int height,
+                      const int hdScale) {
     reset();
     mTex = SDL_CreateTexture(r, SDL_PIXELFORMAT_RGBA8888,
-                             SDL_TEXTUREACCESS_TARGET, width, height);
+                             SDL_TEXTUREACCESS_TARGET,
+                             width * hdScale, height * hdScale);
     if(!mTex) return false;
+    mHdScale = hdScale;
     SDL_SetTextureBlendMode(mTex, SDL_BLENDMODE_BLEND);
     mWidth = width;
     mHeight = height;
@@ -47,12 +53,17 @@ bool Texture::load(SDL_Renderer* const r, const std::string& path) {
 }
 
 bool Texture::load(SDL_Renderer* const r,
-                    SDL_Surface* const surf) {
+                    SDL_Surface* const surf,
+                    const int hdScale) {
     reset();
     mTex = SDL_CreateTextureFromSurface(r, surf);
-    mWidth = surf->w;
-    mHeight = surf->h;
+    mHdScale = hdScale;
+    mWidth = surf->w / hdScale;
+    mHeight = surf->h / hdScale;
     SDL_FreeSurface(surf);
+    if(mTex && hdScale > 1) {
+        SDL_SetTextureScaleMode(mTex, SDL_ScaleModeLinear);
+    }
     if(!mTex) {
         printf("Unable to create texture from surface!"
                "SDL Error: %s\n", SDL_GetError());
@@ -136,11 +147,12 @@ std::vector<std::string> textLines(const std::string& text,
 }
 
 bool Texture::loadText(SDL_Renderer* const r,
-                        const std::string& text,
+                        const std::string& rawText,
                         const FontColor color,
                         TTF_Font& font,
                         const int width,
                         const Alignment align) {
+    const std::string text = toDisplayUtf8(rawText);
     SDL_Texture* const prevTarget = SDL_GetRenderTarget(r);
     reset();
 
@@ -293,11 +305,13 @@ void Texture::render(SDL_Renderer* const r,
         }
         mParentTex->render(r, parentSrcRect, dstRect, flipped);
     } else if(mTex) {
+        const SDL_Rect texRect{srcRect.x * mHdScale, srcRect.y * mHdScale,
+                               srcRect.w * mHdScale, srcRect.h * mHdScale};
         if(flipped) {
-            SDL_RenderCopyEx(r, mTex, &srcRect, &dstRect, 0, nullptr,
+            SDL_RenderCopyEx(r, mTex, &texRect, &dstRect, 0, nullptr,
                              SDL_RendererFlip::SDL_FLIP_HORIZONTAL);
         } else {
-            SDL_RenderCopy(r, mTex, &srcRect, &dstRect);
+            SDL_RenderCopy(r, mTex, &texRect, &dstRect);
         }
     }
 }

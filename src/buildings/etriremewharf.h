@@ -28,6 +28,7 @@ public:
     eDiagonalOrientation orientation() const { return mO; }
 
     void triremeCameBack();
+    void triremeLost(); // sunk abroad: a new one has to be built
     void triremeLeaving();
     bool abroad() const { return mAbroad; }
     eTrireme* trireme() const;

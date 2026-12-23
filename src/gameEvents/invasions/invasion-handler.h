@@ -84,6 +84,11 @@ public:
     eTile* generalTargetTile() const { return mGState.fTargetTile; }
 
     eInvasionStage stage() const { return mStage; }
+    eCityId attackerCityId() const;
+
+    // Warships escorting the transports of a sea invasion.
+    void setWarships(const int n) { mWarshipsLeft = n; }
+    int warshipsLeft() const { return mWarshipsLeft; }
     eTile* tile() const { return mTile; }
 
     bool nearestSoldier(const int fromX, const int fromY,
@@ -94,6 +99,8 @@ public:
 private:
     void initializeBoats(eTile* const tile, const int troops);
     void spawnBoat();
+    void spawnWarships(const int by);
+    eTile* warshipPost(const int id) const;
 
     void
     generateImmortals(eTile* const tile, const eCityId cid,
@@ -145,6 +152,10 @@ private:
     int mComebackTimeout = 0;
     int mStallTime = 0;
     int mLastSs = -1;
+    int mWarshipsLeft = 0;
+    int mWarshipId = 0;
+    int mWarshipWait = 0;
+    int mIdleTime = 0; // since an invader last struck anything
 
     int mInfantryLeft = 0;
     int mCavalryLeft = 0;

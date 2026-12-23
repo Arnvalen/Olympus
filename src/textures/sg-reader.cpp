@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "game-dir.h"
+#include "hd-pack.h"
 #include "spriteData/espritedata.h"
 #include "composite-templates.h"
 
@@ -436,7 +437,8 @@ bool parsePath(const std::string& path, int& tileH,
 
 } // namespace
 
-SDL_Surface* SgReader::load(const std::string& path) {
+SDL_Surface* SgReader::load(const std::string& path, int* const hdScale) {
+    *hdScale = 1;
     // Full-screen art (load/map/defeat screens) ships in DATA as standalone
     // image files under the eZeus "Zeus_Data_Images" pseudo-group, e.g.
     // "45/Zeus_Data_Images/Zeus_Load1.jpg" -> DATA/Zeus_Load1.jpg. Load directly.
@@ -445,6 +447,17 @@ SDL_Surface* SgReader::load(const std::string& path) {
         const auto m = path.find(marker);
         if(m != std::string::npos) {
             const std::string file = path.substr(m + marker.size());
+            const std::string stem = file.substr(0, file.rfind('.'));
+            const std::string hdFile = GameDir::path("DATA_HD/images/" + stem + ".jpg");
+            if(SDL_Surface* const img = IMG_Load(hdFile.c_str())) {
+                SDL_Surface* const hd = SDL_ConvertSurfaceFormat(
+                                            img, SDL_PIXELFORMAT_RGBA32, 0);
+                SDL_FreeSurface(img);
+                if(hd) {
+                    *hdScale = HdPack::kScale;
+                    return hd;
+                }
+            }
             const std::string full = GameDir::path("DATA/" + file);
             SDL_Surface* const loaded = IMG_Load(full.c_str());
             if(!loaded) {
@@ -494,6 +507,13 @@ SDL_Surface* SgReader::load(const std::string& path) {
         return nullptr;
     }
 
+    if(tileH == 30) {
+        if(SDL_Surface* const hd = HdPack::load(group, index)) {
+            *hdScale = HdPack::kScale;
+            return hd;
+        }
+    }
+
     SDL_Surface* surf = decodeRecord(f, rec);
     if(!surf) {
         printf("SG miss '%s': decode failed (off=%u dl=%u %dx%d comp=%d)\n",
@@ -507,7 +527,9 @@ SDL_Surface* SgReader::load(const std::string& path) {
 SDL_Surface* SgReader::loadComposite(const std::string& name,
                                      const int tileH,
                                      const int texId,
-                                     const std::vector<eSpriteData>& sds) {
+                                     const std::vector<eSpriteData>& sds,
+                                     int* const hdScale) {
+    *hdScale = 1;
     const CompositeTemplate t = readTemplate(name);
     if(!t.fValid) {
         printf("SG composite '%s' tex%d: no template textureTemplates/%s\n",
@@ -545,8 +567,11 @@ SDL_Surface* SgReader::loadComposite(const std::string& name,
     }
     if(stripW <= 0 || stripH <= 0) return nullptr;
 
+    // One HD record makes the whole strip HD; records without one are enlarged.
+    const int hd = HdPack::available(t.fSgFile) ? HdPack::kScale : 1;
+    *hdScale = hd;
     const auto strip = SDL_CreateRGBSurfaceWithFormat(
-                           0, stripW, stripH, 32, SDL_PIXELFORMAT_RGBA32);
+                           0, stripW * hd, stripH * hd, 32, SDL_PIXELFORMAT_RGBA32);
     if(!strip) return nullptr;
     SDL_FillRect(strip, nullptr, 0); // transparent
 
@@ -582,9 +607,10 @@ SDL_Surface* SgReader::loadComposite(const std::string& name,
             if(global < 0 || size_t(global) >= recCount) continue;
         }
         const SgRecord& rec = f.fRecords[global];
-        SDL_Surface* const rs = decodeRecord(f, rec);
+        SDL_Surface* rs = hd > 1 ? HdPack::load(t.fSgFile, global) : nullptr;
+        if(!rs) rs = decodeRecord(f, rec);
         if(!rs) continue;
-        SDL_Rect dst{sd.fX, sd.fY, sd.fW, sd.fH}; // rect already in target zoom
+        SDL_Rect dst{sd.fX * hd, sd.fY * hd, sd.fW * hd, sd.fH * hd}; // rect already in target zoom
         SDL_SetSurfaceBlendMode(rs, SDL_BLENDMODE_NONE);
         SDL_BlitScaled(rs, nullptr, strip, &dst); // scales native record to rect
         SDL_FreeSurface(rs);

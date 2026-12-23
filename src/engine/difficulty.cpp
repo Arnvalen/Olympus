@@ -10,15 +10,15 @@ std::string DifficultyHelpers::name(const Difficulty diff)
     switch (diff)
     {
     case Difficulty::beginner:
-        return "beginner";
+        return "débutant";
     case Difficulty::mortal:
         return "mortal";
     case Difficulty::hero:
-        return "hero";
+        return "héros";
     case Difficulty::titan:
         return "titan";
     case Difficulty::olympian:
-        return "olympian";
+        return "olympien";
     }
 }
 

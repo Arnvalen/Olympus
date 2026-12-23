@@ -363,6 +363,7 @@ void eInvasionEvent::trigger()
                 return;
             }
             eh = new eInvasionHandler(*board, cid, self->mCity, self.get());
+            eh->setWarships(self->mWarships);
             if (invadingC)
             {
                 eh->initializeSeaInvasion(tile, self->mDisembarkTile, self->mShoreTile,
@@ -513,7 +514,7 @@ void eInvasionEvent::fight()
     if (wasPerson)
     {
         const auto tile = invasionTile();
-        if (!tile)
+        if (!tile || !mCity) // nobody to lead it
             return;
         const auto cid = cityId();
         const auto invadingCid = mCity ? mCity->cityId() : eCityId::neutralAggresive;
@@ -522,11 +523,13 @@ void eInvasionEvent::fight()
         int cavalry;
         int archers;
         soldiersByType(infantry, cavalry, archers);
+        // before the handler exists: it would stay on the board without troops
+        if (tile->hasWater() && (!mDisembarkTile || !mShoreTile))
+            return;
         eInvasionHandler *eh = new eInvasionHandler(*board, cid, mCity, this);
         if (tile->hasWater())
         {
-            if (!mDisembarkTile || !mShoreTile)
-                return;
+            eh->setWarships(mWarships);
             if (invadingC)
                 eh->initializeSeaInvasion(tile, mDisembarkTile, mShoreTile, mForces, mConquestEvent);
             else
@@ -583,6 +586,7 @@ void eInvasionEvent::serializeFields(SaveArchive &ar)
     eCountEventValue::serialize(ar);
 
     ar.field("hardcoded", mHardcoded, true);
+    ar.field("warships", mWarships, 0);
     ar.field("sentByPlayer", mSentByPlayer, ePlayerId::neutralFriendly);
 
     ar.gameEventField("conquestEvent", board, mConquestEvent);
