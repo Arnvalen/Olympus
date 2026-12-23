@@ -3869,3 +3869,8 @@ void GameWidget::updateBeforePaint()
     }
     smoothScroll();
 }
+
+int GameWidget::timeForDev() const
+{
+    return mBoard ? mBoard->totalTime() : -1;
+}

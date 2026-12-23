@@ -75,8 +75,8 @@ struct eSavedMessage {
 
 struct GameWidgetSettings {
     bool fPaused = false;
-    int fSpeedId = 2;
-    int fSpeed = 16;
+    int fSpeedId = 3;
+    int fSpeed = 10;
     int fDX = 0;
     int fDY = 0;
     eTileSize fTileSize = eTileSize::s30;
@@ -85,8 +85,10 @@ struct GameWidgetSettings {
 
     void serialize(SaveArchive& ar) {
         ar.field("paused", fPaused);
-        ar.field("speedId", fSpeedId);
-        ar.field("speed", fSpeed);
+        // other names than before "1x" became the pace of the original:
+        // older saves come back at the normal speed
+        ar.field("paceId", fSpeedId, 3);
+        ar.field("pace", fSpeed, 10);
         ar.field("dx", fDX);
         ar.field("dy", fDY);
         // legacy field: old 4-size enum stored s30 as ordinal 1;
@@ -190,6 +192,8 @@ public:
                      const bool forcePopup = false,
                      const bool addToList = true);
     void pauseGame() { switchPause(); }
+    bool pausedForDev() const { return mPaused; }
+    int timeForDev() const;
     bool gamePaused() const { return mPaused; }
     void setMessageListWidget(eMessageListWidget* const w);
     void updateBeforePaint();
@@ -510,8 +514,10 @@ private:
 
     int mDebugWomanTempleIdx = -1;
 
-    const int sSpeeds[7] = {10, 15, 20, 40, 60, 80, 100};
-    const char* const sSpeedLabels[7] = {"0.5x", "0.75x", "1x", "2x", "3x", "4x", "TURBO"};
+    // 1x is the factory setting (90%) of Zeus.exe: 16 days of 51 steps of
+    // 22 ms, 18 s a month. Here a month lasts 30*350/(60*speed) seconds.
+    const int sSpeeds[10] = {3, 4, 6, 10, 15, 20, 40, 60, 80, 100};
+    const char* const sSpeedLabels[10] = {"0.3x", "0.4x", "0.6x", "1x", "1.5x", "2x", "4x", "6x", "8x", "TURBO"};
     const int sMaxSpeedId = int(std::size(sSpeeds)) - 1;
 
     bool mPaused = false;
@@ -530,7 +536,7 @@ private:
     int mDestPathLastDay{-1};
     int mLastAmbientSoundTime{0};
     std::map<int, int> mAmbientSoundCooldowns;
-    int mSpeedId = 2;
+    int mSpeedId = 3;
     int mSpeed = sSpeeds[mSpeedId];
     std::map<int, std::pair<int, int>> mBookmarks;
 

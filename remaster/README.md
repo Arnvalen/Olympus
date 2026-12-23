@@ -98,6 +98,8 @@ Les packs déjà faits sont ignorés ; `--only Zeus_Terrain` en refait un seul.
   (points d'invasion par la mer, 9 à 16) était ignoré. Ils chassent la trirème la plus proche, sinon gardent
   le point de débarquement, tirent sur navires et soldats à portée (pas sur les bâtiments), puis repartent.
   24 au plus à la fois par attaquant, les suivants attendent. Réglable dans l'éditeur.
+- Vitesse : « 1x » suit désormais le réglage d'usine (90 %) de `Zeus.exe`, soit 18 s par mois ; le moteur allait
+  deux fois plus vite. Paliers de 0,3x à 8x, puis TURBO. `OLYMPUS_DEV_PACE=20` avec `--dev-load-recent` la mesure.
 - Transports ennemis : leur propre image et leurs valeurs d'origine (100 points de vie en général, sans arme).
 - Tracés de debug des invasions masqués, sauf avec `OLYMPUS_DEBUG_INVASIONS`.
 - `dist-assets/Text/language.txt` traduit en français.

@@ -24,6 +24,10 @@
 #include <cstdio>
 #include <filesystem>
 #include <memory>
+#include <chrono>
+#include <cstdlib>
+#include "numbers.h"
+#include "engine/game-board.h"
 
 namespace {
 
@@ -285,6 +289,35 @@ void saveTradeMenuShotWhenReady(MainWindow& window, const std::string& path)
     window.addSlot(*tick);
 }
 
+// Plays normally for some seconds and tells how long a month lasts.
+void measurePace(MainWindow& window, const double seconds)
+{
+    using Clock = std::chrono::steady_clock;
+    struct State { int fFrames = 0; int fTime = 0; Clock::time_point fStart; };
+    const auto s = std::make_shared<State>();
+    const auto tick = std::make_shared<eSlot>();
+    *tick = [&window, seconds, s, tick]() {
+        const auto gw = window.gameWidget();
+        if(gw && window.currentWidget() == gw && gw->timeForDev() >= 0) {
+            if(s->fFrames == 30 && gw->pausedForDev()) gw->pauseGame();
+            if(++s->fFrames == 60) {
+                s->fStart = Clock::now();
+                s->fTime = gw->timeForDev();
+            }
+            const double t = std::chrono::duration<double>(Clock::now() - s->fStart).count();
+            if(s->fFrames > 60 && t >= seconds) {
+                const int by = gw->timeForDev() - s->fTime;
+                printf("PACE %d units in %.1f s: a 30-day month lasts %.1f s\n",
+                       by, t, by ? t*30*Numbers::sDayLength/by : 0.);
+                window.quit();
+                return;
+            }
+        }
+        window.addSlot(*tick);
+    };
+    window.addSlot(*tick);
+}
+
 void startCityShot(MainWindow& window, const DevLaunchOptions& options)
 {
     if(options.fCityShotPak == "menu") { // whatever a normal start shows
@@ -389,6 +422,7 @@ void applyDevLaunchOptions(MainWindow& window,
             startCityShot(window, options);
             return;
         }
+        if(const auto pace = std::getenv("OLYMPUS_DEV_PACE")) measurePace(window, std::atof(pace));
         const bool wantLoad = options.fLoadRecent || options.fWorldMap;
         bool loaded = false;
         if(wantLoad) {
