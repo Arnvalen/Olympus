@@ -50,7 +50,9 @@ public:
     void setSpawnPatrolers(const bool s);
     bool spawnPatrolers() const { return mSpawnPatrolers; }
 
-    int maxDistance() const { return mMaxDistance; }
+    int maxDistance() const { return sMaxDistance(type()); }
+    // Tiles a walker covers before turning back; depends on the trade.
+    static int sMaxDistance(const eBuildingType type);
 
     bool spawnsPatrolers() const;
     eCharacter* patroler() const { return mChar; }
@@ -92,8 +94,6 @@ private:
     std::vector<eOrientation> mReversePath;
 
     bool mSpawnPatrolers = true;
-
-    const int mMaxDistance = Numbers::sPatrolerMaxDistance;
 
     double mSpawnTimer = 1000000;
     stdptr<eCharacter> mChar;

@@ -1,5 +1,7 @@
 ﻿#include "ehuntaction.h"
 
+#include <set>
+
 #include "engine/epathfinder.h"
 
 #include "emovetoaction.h"
@@ -9,6 +11,8 @@
 #include "characters/deer.h"
 
 #include "buildings/ehuntinglodge.h"
+#include "engine/game-board.h"
+#include "numbers.h"
 #include "fileIO/save-archive.h"
 
 eHuntAction::eHuntAction(eHuntingLodge* const b, eCharacter* const c) :
@@ -17,6 +21,18 @@ eHuntAction::eHuntAction(eHuntingLodge* const b, eCharacter* const c) :
 
 eHuntAction::eHuntAction(eCharacter* const c) :
     eHuntAction(nullptr, c) {}
+
+bool eHuntAction::sReserved(const eCharacter* const prey,
+                            const eHuntAction* const except) {
+    const auto& board = prey->getBoard();
+    for(const auto c : board.characters()) {
+        if(!c || c->type() != eCharacterType::hunter) continue;
+        const auto a = dynamic_cast<const eHuntAction*>(c->action());
+        if(!a || a == except) continue;
+        if(a->mPrey.get() == prey) return true;
+    }
+    return false;
+}
 
 bool tryToCollect(eTile* const tile) {
     const auto cs = tile->characters();
@@ -96,7 +112,7 @@ bool eHuntAction::decide() {
     } else {
         if(inLodge) {
             const int res = mLodge->resource();
-            if(res >= mLodge->maxResource() ||
+            if(res >= eHuntingLodge::sMaxStock ||
                !mLodge->enabled()) {
                 waitDecision();
             } else {
@@ -173,23 +189,49 @@ void eHuntAction::findResourceDecision() {
 
     auto aType = std::make_shared<eCharacterType>();
 
-    const auto hha = [aType](eTileBase* const tile) {
+    // One hunter per animal, as in the original: skip the tiles of the animals
+    // that the other hunters are already after.
+    mPrey = nullptr;
+    std::set<std::pair<int, int>> reserved;
+    for(const auto oc : board().characters()) {
+        if(!oc || oc->type() != eCharacterType::hunter) continue;
+        const auto oa = dynamic_cast<const eHuntAction*>(oc->action());
+        if(!oa || oa == this || !oa->mPrey) continue;
+        const auto pt = oa->mPrey->tile();
+        if(pt) reserved.insert({pt->x(), pt->y()});
+    }
+
+    auto preyTile = std::make_shared<std::pair<int, int>>(-1, -1);
+    const auto hha = [aType, preyTile, reserved](eTileBase* const tile) {
         eCharacterType type;
         const bool r = hasAnimal(tile, type);
-        if(r) *aType = type;
-        return r;
+        if(!r) return false;
+        const std::pair<int, int> pos{tile->x(), tile->y()};
+        if(reserved.count(pos)) return false;
+        *aType = type;
+        *preyTile = pos;
+        return true;
     };
 
     const auto a = e::make_shared<eMoveToAction>(c);
     a->setStateRelevance(eStateRelevance::huntingGrounds |
                          eStateRelevance::buildings |
                          eStateRelevance::terrain);
-    a->setFoundAction([tptr, this, c, aType]() {
+    a->setFoundAction([tptr, this, c, aType, preyTile]() {
         if(tptr) {
             if(*aType == eCharacterType::deer) {
                 mHunter->setDeerHunter(true);
             }
             mLodge->setNoTarget(false);
+            const auto pt = board().tile(preyTile->first, preyTile->second);
+            if(pt) {
+                for(const auto& p : pt->characters()) {
+                    if(p->type() != *aType || p->dead()) continue;
+                    if(sReserved(p.get(), this)) continue;
+                    mPrey = p.get();
+                    break;
+                }
+            }
         }
         c->setActionType(eCharacterActionType::walk);
     });
@@ -200,7 +242,8 @@ void eHuntAction::findResourceDecision() {
         }
     };
     a->setFindFailAction(findFailFunc);
-    a->setMaxFindDistance(60);
+    // The original looks for prey over the whole map.
+    a->setMaxFindDistance(Numbers::sHunterMaxDistance);
     a->start(hha);
     setCurrentAction(a);
 }
@@ -215,7 +258,7 @@ void eHuntAction::goBackDecision() {
 void eHuntAction::waitDecision() {
     mStage = eHuntActionStage::waiting;
     if(mWaitRemaining <= 0) {
-        mWaitRemaining = 5000;
+        mWaitRemaining = Numbers::sHuntingLodgeWaitPeriod;
     }
     const auto w = e::make_shared<eWaitAction>(mHunter);
     w->setTime(mWaitRemaining);

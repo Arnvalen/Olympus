@@ -22,6 +22,134 @@ std::string DifficultyHelpers::name(const Difficulty diff)
     }
 }
 
+// Row of the original Zeus_Model_*.txt that describes a building.
+// The values hard-coded below are only a fallback when the file is missing.
+static const char* modelName(const eBuildingType type)
+{
+    switch (type)
+    {
+    case eBuildingType::armory: return "BUILD_ARMORY";
+    case eBuildingType::armsVendor: return "BUILD_FOOD_VENDOR";
+    case eBuildingType::artisansGuild: return "BUILD_ARTISANS_GUILD";
+    case eBuildingType::avenue: return "BUILD_AVENUE";
+    case eBuildingType::baths: return "BUILD_BATHS";
+    case eBuildingType::bench: return "BUILD_BENCH";
+    case eBuildingType::bibliotheke: return "BUILD_BIBLIOTHEKE";
+    case eBuildingType::birdBath: return "BUILD_BIRD_BATH";
+    case eBuildingType::blackMarbleWorkshop: return "BUILD_BLACK_MARBLE_SHOP";
+    case eBuildingType::bridge: return "BUILD_LARGE_BRIDGE";
+    case eBuildingType::cardingShed: return "BUILD_SHEEP_FARM";
+    case eBuildingType::carrotsFarm: return "BUILD_CARROT_FARM";
+    case eBuildingType::cattle: return "BUILD_CATTLE";
+    case eBuildingType::chariotFactory: return "BUILD_CHARIOT_WORKSHOP";
+    case eBuildingType::chariotVendor: return "BUILD_CHARIOT_VENDOR";
+    case eBuildingType::college: return "BUILD_COLLEGE";
+    case eBuildingType::commonAgora: return "BUILD_AGORA_SMALL";
+    case eBuildingType::commonHouse: return "BUILD_HOUSE1_HUT";
+    case eBuildingType::corinthianColumn: return "BUILD_CORINTHIAN_COLUMN";
+    case eBuildingType::corral: return "BUILD_CORRAL_SLAUGHTER";
+    case eBuildingType::crosswalk: return "BUILD_CROSSWALK";
+    case eBuildingType::dairy: return "BUILD_GOAT_FARM";
+    case eBuildingType::dolphinSculpture: return "BUILD_DOLPHIN_SCULPTURE";
+    case eBuildingType::doricColumn: return "BUILD_DORIC_COLUMN";
+    case eBuildingType::dramaSchool: return "BUILD_DRAMA_SCHOOL";
+    case eBuildingType::eliteHousing: return "BUILD_ELITE_VACANT";
+    case eBuildingType::erase: return "BUILD_DIG";
+    case eBuildingType::fishPond: return "BUILD_FISH_POND";
+    case eBuildingType::fishery: return "BUILD_FISHING_WHARF";
+    case eBuildingType::fleeceVendor: return "BUILD_FOOD_VENDOR";
+    case eBuildingType::flowerGarden: return "BUILD_FLOWER_GARDEN";
+    case eBuildingType::foodVendor: return "BUILD_FOOD_VENDOR";
+    case eBuildingType::foundry: return "BUILD_FOUNDRY";
+    case eBuildingType::fountain: return "BUILD_FOUNTAIN";
+    case eBuildingType::gatehouse: return "BUILD_GATEHOUSE";
+    case eBuildingType::gazebo: return "BUILD_GAZEBO";
+    case eBuildingType::goat: return "BUILD_GOAT";
+    case eBuildingType::granary: return "BUILD_GRANARY";
+    case eBuildingType::grandAgora: return "BUILD_AGORA_LARGE";
+    case eBuildingType::growersLodge: return "BUILD_GROWERS_LODGE";
+    case eBuildingType::gymnasium: return "BUILD_GYMNASIUM";
+    case eBuildingType::hedgeMaze: return "BUILD_HEDGE_MAZE";
+    case eBuildingType::hippodromePiece: return "BUILD_RACE_TRACK";
+    case eBuildingType::horseRanch: return "BUILD_HORSE_RANCH";
+    case eBuildingType::horseTrainer: return "BUILD_HORSE_TRAINER";
+    case eBuildingType::hospital: return "BUILD_INFIRMARY";
+    case eBuildingType::huntingLodge: return "BUILD_HUNTING_LODGE";
+    case eBuildingType::inventorsWorkshop: return "BUILD_INVENTORS_WORKSHOP";
+    case eBuildingType::ionicColumn: return "BUILD_IONIC_COLUMN";
+    case eBuildingType::laboratory: return "BUILD_LABORATORY";
+    case eBuildingType::maintenanceOffice: return "BUILD_SUPER_OFFICE";
+    case eBuildingType::masonryShop: return "BUILD_MARBLE_QUARRY";
+    case eBuildingType::mint: return "BUILD_MINT";
+    case eBuildingType::museum: return "BUILD_MUSUEM";
+    case eBuildingType::observatory: return "BUILD_OBSERVATORY";
+    case eBuildingType::oilVendor: return "BUILD_FOOD_VENDOR";
+    case eBuildingType::olivePress: return "BUILD_OIL_PRESS";
+    case eBuildingType::oliveTree: return "BUILD_OLIVE_TREE";
+    case eBuildingType::onionsFarm: return "BUILD_ONION_FARM";
+    case eBuildingType::orangeTendersLodge: return "BUILD_FRUIT_GROWERS_LODGE";
+    case eBuildingType::orangeTree: return "BUILD_FRUIT_TREE";
+    case eBuildingType::orrery: return "BUILD_ORRERY";
+    case eBuildingType::palace: return "BUILD_PALACE";
+    case eBuildingType::park: return "BUILD_GARDENS";
+    case eBuildingType::pier: return "BUILD_DOCK";
+    case eBuildingType::podium: return "BUILD_PODIUM";
+    case eBuildingType::refinery: return "BUILD_ORICHALC_REFINERY";
+    case eBuildingType::road: return "BUILD_ROAD";
+    case eBuildingType::roadblock: return "BUILD_NO_ACCESS";
+    case eBuildingType::sculptureStudio: return "BUILD_SCULPTURE_STUDIO";
+    case eBuildingType::sheep: return "BUILD_SHEEP";
+    case eBuildingType::shellGarden: return "BUILD_SHELL_GARDEN";
+    case eBuildingType::shortObelisk: return "BUILD_SHORT_OBELISK";
+    case eBuildingType::spring: return "BUILD_SPRING";
+    case eBuildingType::stadium: return "BUILD_STADIUM";
+    case eBuildingType::stoneCircle: return "BUILD_STONE_CIRCLE";
+    case eBuildingType::sundial: return "BUILD_SUNDIAL";
+    case eBuildingType::tallObelisk: return "BUILD_TALL_OBELISK";
+    case eBuildingType::taxOffice: return "BUILD_TAX_OFFICE";
+    case eBuildingType::templeAphrodite: return "BUILD_LARGE_SANC_APHRODITE";
+    case eBuildingType::templeApollo: return "BUILD_LARGE_SANC_APOLLO";
+    case eBuildingType::templeAres: return "BUILD_LARGE_SANC_ARES";
+    case eBuildingType::templeArtemis: return "BUILD_LARGE_SANC_ARTEMIS";
+    case eBuildingType::templeAthena: return "BUILD_LARGE_SANC_ATHENA";
+    case eBuildingType::templeAtlas: return "BUILD_LARGE_SANC_ATLAS";
+    case eBuildingType::templeDemeter: return "BUILD_LARGE_SANC_DEMETER";
+    case eBuildingType::templeDionysus: return "BUILD_LARGE_SANC_DIONYSUS";
+    case eBuildingType::templeHades: return "BUILD_LARGE_SANC_HADES";
+    case eBuildingType::templeHephaestus: return "BUILD_LARGE_SANC_HEPHAISTOS";
+    case eBuildingType::templeHera: return "BUILD_LARGE_SANC_HERA";
+    case eBuildingType::templeHermes: return "BUILD_LARGE_SANC_HERMES";
+    case eBuildingType::templePoseidon: return "BUILD_LARGE_SANC_POSEIDON";
+    case eBuildingType::templeZeus: return "BUILD_LARGE_SANC_ZEUS";
+    case eBuildingType::theater: return "BUILD_THEATRE";
+    case eBuildingType::timberMill: return "BUILD_TIMBER_MILL";
+    case eBuildingType::topiary: return "BUILD_TOPIARY";
+    case eBuildingType::tower: return "BUILD_TOWER";
+    case eBuildingType::tradePost: return "BUILD_TRADING_POST";
+    case eBuildingType::triremeWharf: return "BUILD_WARSHIP_WHARF";
+    case eBuildingType::university: return "BUILD_UNIVERSITY";
+    case eBuildingType::urchinQuay: return "BUILD_URCHIN_COLLECTOR";
+    case eBuildingType::vine: return "BUILD_GRAPEVINE";
+    case eBuildingType::wall: return "BUILD_WALL";
+    case eBuildingType::warehouse: return "BUILD_STOREHOUSE";
+    case eBuildingType::watchPost: return "BUILD_GUARDPOST";
+    case eBuildingType::waterPark: return "BUILD_WATER_PARK";
+    case eBuildingType::wheatFarm: return "BUILD_WHEAT_FARM";
+    case eBuildingType::wineVendor: return "BUILD_FOOD_VENDOR";
+    case eBuildingType::winery: return "BUILD_WINERY";
+    default: return nullptr;
+    }
+}
+
+static const BuildingModelStats* buildingModel(const Difficulty diff,
+                                               const eBuildingType type)
+{
+    const auto name = modelName(type);
+    if (!name)
+        return nullptr;
+    return ModelData::instance().building(diff, name);
+}
+
 int costBase(const eBuildingType type)
 {
     switch (type)
@@ -387,6 +515,8 @@ int DifficultyHelpers::buildingCost(
     const Difficulty diff,
     const eBuildingType type)
 {
+    if (const auto m = buildingModel(diff, type))
+        return m->cost;
     const int base = costBase(type);
     const int min = static_cast<int>(eBuildingType::templeAphrodite);
     const int max = static_cast<int>(eBuildingType::templeZeus);
@@ -503,9 +633,43 @@ int DifficultyHelpers::fireRisk(
     const Difficulty diff,
     const eBuildingType type)
 {
+    // The agora is made of roads and stalls here: only the stalls can burn, so
+    // they carry the fire risk that the original gives to the whole agora.
+    switch (type)
+    {
+    case eBuildingType::commonAgora:
+    case eBuildingType::grandAgora:
+        return 0;
+    case eBuildingType::foodVendor:
+    case eBuildingType::fleeceVendor:
+    case eBuildingType::oilVendor:
+    case eBuildingType::wineVendor:
+    case eBuildingType::armsVendor:
+    case eBuildingType::horseTrainer:
+    case eBuildingType::chariotVendor:
+        if (const auto m = buildingModel(diff, eBuildingType::commonAgora))
+            return m->fireRisk;
+        break;
+    default:
+        if (const auto m = buildingModel(diff, type))
+            return m->fireRisk;
+        break;
+    }
     const double mult = fireRiskMultiplier(diff);
     const int base = fireRiskBase(type);
     return std::round(mult * base);
+}
+
+int DifficultyHelpers::eliteFireRisk(const Difficulty diff, const int level)
+{
+    static const char* const names[] = {"BUILD_ELITE_HOUSE1_RESIDENCE",
+                                        "BUILD_ELITE_HOUSE2_MANSION",
+                                        "BUILD_ELITE_HOUSE3_MANOR",
+                                        "BUILD_ELITE_HOUSE4_ESTATE"};
+    const auto name = names[std::clamp(level, 0, 3)];
+    if (const auto m = ModelData::instance().building(diff, name))
+        return m->fireRisk;
+    return fireRisk(diff, eBuildingType::eliteHousing);
 }
 
 int DifficultyHelpers::houseDiseaseRisk(const Difficulty diff,
@@ -624,6 +788,8 @@ int DifficultyHelpers::damageRisk(
     const Difficulty diff,
     const eBuildingType type)
 {
+    if (const auto m = buildingModel(diff, type))
+        return m->damageRisk;
     const double mult = damageRiskMultiplier(diff);
     const int base = damageRiskBase(type);
     return std::round(mult * base);

@@ -27,6 +27,11 @@ void Spawner::serialize(SaveArchive& ar) {
 
 void Spawner::incTime(const int by) {
     if(!mSpawningEnabled) return;
+    // As in the original, the herd only starts to grow back once it is short.
+    if(mCount >= mMaxCount) {
+        mTime = 0;
+        return;
+    }
     mTime += by;
     if(mTime >= mSpawnPeriod && mCount < mMaxCount) {
         spawn(tile());

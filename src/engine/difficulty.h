@@ -27,6 +27,9 @@ namespace DifficultyHelpers {
     int fireRisk(const Difficulty diff,
                  const eBuildingType type);
 
+    // Villas become safer as they evolve.
+    int eliteFireRisk(const Difficulty diff, const int level);
+
     int houseDiseaseRisk(const Difficulty diff, const int level, const bool elite);
     int houseCrimeRisk(const Difficulty diff, const int level, const bool elite);
 

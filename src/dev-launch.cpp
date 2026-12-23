@@ -423,6 +423,7 @@ void applyDevLaunchOptions(MainWindow& window,
             return;
         }
         if(const auto pace = std::getenv("OLYMPUS_DEV_PACE")) measurePace(window, std::atof(pace));
+        if(const auto y = std::getenv("OLYMPUS_DEV_WATCH")) startDevWatch(window, std::atoi(y));
         const bool wantLoad = options.fLoadRecent || options.fWorldMap;
         bool loaded = false;
         if(wantLoad) {

@@ -3,6 +3,7 @@
 #include "characters/ehunter.h"
 #include "textures/game-textures.h"
 #include "characters/actions/ehuntaction.h"
+#include "engine/game-board.h"
 #include "numbers.h"
 #include "fileIO/save-archive.h"
 
@@ -16,7 +17,9 @@ eHuntingLodge::eHuntingLodge(GameBoard& board,
 }
 
 eHuntingLodge::~eHuntingLodge() {
-    if(mHunter) mHunter->kill();
+    for(const auto& h : mHunters) {
+        if(h) h->kill();
+    }
 }
 
 std::shared_ptr<Texture> eHuntingLodge::getTexture(const eTileSize size) const {
@@ -47,21 +50,71 @@ std::vector<Overlay> eHuntingLodge::getOverlays(const eTileSize size) const {
 
 void eHuntingLodge::timeChanged(const int by) {
     eResourceCollectBuildingBase::timeChanged(by);
-    if(!mHunter) {
-        const double eff = effectiveness();
-        mSpawnTime += by*eff;
-        const int wait = Numbers::sHuntingLodgeWaitPeriod;
-        if(mSpawnTime > wait) {
-            mSpawnTime -= wait;
-            spawn();
-        }
+    int hunters = 0;
+    stdptr<eHunter>* free = nullptr;
+    for(auto& h : mHunters) {
+        if(h) hunters++;
+        else if(!free) free = &h;
     }
+    if(!free || hunters >= allowedHunters()) return;
+
+    const double filled = vacanciesFilledFraction();
+    // Blessings and curses keep speeding up or slowing down the lodge.
+    const double divine = filled > 0 ? effectiveness()/filled : 0;
+    mSpawnTime += by*divine;
+    const int wait = spawnWaitDays()*Numbers::sHuntingLodgeWaitPeriod;
+    if(mSpawnTime <= wait) return;
+    mSpawnTime = 0;
+    if(!hasFreePrey()) {
+        setNoTarget(true);
+        return;
+    }
+    spawn(*free);
+}
+
+// Original lodge: three hunters at full staff, two from 75%, one from 25%,
+// never more than the storage can still take.
+int eHuntingLodge::allowedHunters() const {
+    if(!enabled() || shutDown()) return 0;
+    const double filled = vacanciesFilledFraction();
+    int result = 0;
+    if(filled >= 1) result = 3;
+    else if(filled >= 0.75) result = 2;
+    else if(filled >= 0.25) result = 1;
+    return std::min(result, std::max(0, sMaxStock - resource()));
+}
+
+int eHuntingLodge::spawnWaitDays() const {
+    const double filled = vacanciesFilledFraction();
+    if(filled >= 1) return 1;
+    if(filled >= 0.75) return 4;
+    if(filled >= 0.5) return 16;
+    return 32;
+}
+
+bool eHuntingLodge::hasFreePrey() const {
+    const auto cid = cityId();
+    for(const auto c : getBoard().characters()) {
+        if(!c || c->dead()) continue;
+        const auto ct = c->type();
+        if(ct != eCharacterType::boar &&
+           ct != eCharacterType::deer) continue;
+        const auto t = c->tile();
+        if(!t || t->cityId() != cid) continue;
+        if(!eHuntAction::sReserved(c, nullptr)) return true;
+    }
+    return false;
 }
 
 void eHuntingLodge::serializeFields(SaveArchive& ar) {
     eResourceCollectBuildingBase::serializeFields(ar);
     ar.field("spawnTime", mSpawnTime);
-    ar.characterField("hunter", &getBoard(), mHunter);
+    ar.characterField("hunter", &getBoard(), mHunters[0]);
+    // Older saves only knew one hunter per lodge.
+    int hunters = mHunters.size();
+    ar.field("hunterCount", hunters, 1);
+    if(hunters > 1) ar.characterField("hunter2", &getBoard(), mHunters[1]);
+    if(hunters > 2) ar.characterField("hunter3", &getBoard(), mHunters[2]);
 }
 
 void eHuntingLodge::hunterDelivered(const eResourceType type, const int count) {
@@ -69,10 +122,10 @@ void eHuntingLodge::hunterDelivered(const eResourceType type, const int count) {
     trackProduced(c);
 }
 
-bool eHuntingLodge::spawn() {
+bool eHuntingLodge::spawn(stdptr<eHunter>& hunter) {
     const auto t = centerTile();
     const auto h = e::make_shared<eHunter>(getBoard());
-    mHunter = h.get();
+    hunter = h.get();
     h->setBothCityIds(cityId());
     h->setAtlantean(atlantean());
     h->changeTile(t);

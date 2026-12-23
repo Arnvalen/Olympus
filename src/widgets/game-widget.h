@@ -263,6 +263,7 @@ private:
     void addPatrolWalkerPreview(eTile* start, eTile* home,
                          eRoadPreviewPath& path,
                          const std::shared_ptr<WalkableObject>& walkable,
+                         int maxDistance,
                          bool includeAgoraRoads = false,
                          const SDL_Rect* despawnRect = nullptr);
     void addPatrolBuildingRoadPreview(ePatrolBuildingBase* building,

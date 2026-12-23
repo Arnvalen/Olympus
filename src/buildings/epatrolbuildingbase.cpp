@@ -5,6 +5,36 @@
 #include "engine/waypoint-move-path-task.h"
 #include "fileIO/save-archive.h"
 
+// Original roam lengths, converted to tiles (length / 6 per step / 15 steps).
+int ePatrolBuildingBase::sMaxDistance(const eBuildingType type) {
+    switch(type) {
+    case eBuildingType::commonAgora:
+    case eBuildingType::grandAgora:
+    case eBuildingType::maintenanceOffice:
+    case eBuildingType::watchPost:
+        return 43;
+    case eBuildingType::taxOffice:
+    case eBuildingType::podium:
+    case eBuildingType::gymnasium:
+    case eBuildingType::theater:
+    case eBuildingType::stadium:
+    case eBuildingType::college:
+    case eBuildingType::dramaSchool:
+    case eBuildingType::bibliotheke:
+    case eBuildingType::observatory:
+    case eBuildingType::university:
+    case eBuildingType::laboratory:
+    case eBuildingType::inventorsWorkshop:
+    case eBuildingType::museum:
+        return 34;
+    case eBuildingType::fountain:
+    case eBuildingType::hospital:
+        return 26;
+    default:
+        return Numbers::sPatrolerMaxDistance;
+    }
+}
+
 eTile* ePatrolBuildingBase::patrolStartTile() const {
     return centerTile();
 }

@@ -36,6 +36,7 @@ private:
 
     stdsptr<WalkableObject> mWalkable;
     bool mBothDirections;
+    int mMaxDistance;
     ePatrolWaypoint mStartWaypoint;
     std::vector<ePatrolWaypoint> mWaypoints;
     SDL_Rect mTileBRect;

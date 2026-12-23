@@ -3,6 +3,8 @@
 
 #include "eresourcecollectbuildingbase.h"
 
+#include <array>
+
 class eHunter;
 class SaveArchive;
 
@@ -18,12 +20,19 @@ public:
 
     void addRaw() override {}
     void hunterDelivered(const eResourceType type, const int count);
+
+    // The original lodge stops hunting at five loads of meat.
+    static constexpr int sMaxStock = 5;
 protected:
     void serializeFields(SaveArchive& ar) override;
 private:
-    bool spawn();
+    bool spawn(stdptr<eHunter>& hunter);
+    int allowedHunters() const;
+    int spawnWaitDays() const;
+    bool hasFreePrey() const;
 
-    stdptr<eHunter> mHunter;
+    // Up to three hunters at full staff, as in the original.
+    std::array<stdptr<eHunter>, 3> mHunters;
     double mSpawnTime = 1000000;
 };
 

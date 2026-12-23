@@ -34,13 +34,13 @@ eHeat eHeatGetters::appeal(const eBuildingType type, const Difficulty diff) {
     case eBuildingType::growersLodge: return modelHeat("BUILD_GROWERS_LODGE", diff);
     case eBuildingType::oliveTree:
     case eBuildingType::vine: return modelHeat("BUILD_GRAPEVINE", diff);
-    case eBuildingType::orangeTree: return modelHeat("BUILD_ORANGE_TREE", diff);
+    case eBuildingType::orangeTree: return modelHeat("BUILD_FRUIT_TREE", diff);
     case eBuildingType::cardingShed: return modelHeat("BUILD_SHEEP_FARM", diff);
     case eBuildingType::dairy: return modelHeat("BUILD_GOAT_FARM", diff);
     case eBuildingType::urchinQuay:
     case eBuildingType::fishery: return modelHeat("BUILD_FISHING_WHARF", diff);
     case eBuildingType::huntingLodge: return modelHeat("BUILD_HUNTING_LODGE", diff);
-    case eBuildingType::corral: return modelHeat("BUILD_CORRAL", diff);
+    case eBuildingType::corral: return modelHeat("BUILD_CORRAL_SLAUGHTER", diff);
     case eBuildingType::orangeTendersLodge: return modelHeat("BUILD_FRUIT_GROWERS_LODGE", diff);
 
     case eBuildingType::timberMill: return modelHeat("BUILD_TIMBER_MILL", diff);

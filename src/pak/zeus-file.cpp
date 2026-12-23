@@ -21,6 +21,9 @@
 
 #include "epakhelpers.h"
 
+#include <cstdio>
+#include <cstdlib>
+
 #include "buildings/eroad.h"
 #include "tile-helper.h"
 
@@ -636,6 +639,17 @@ bool ZeusFile::loadBoard(GameBoard& board, eCampaign& campaign,
                 id2 += 324;
             }
         }
+    }
+
+    if(std::getenv("OLYMPUS_DEV_POINTS")) {
+        printf("POINTS map %d size %d entry %d,%d", retrievedMaps, mapsize, entryPtX, entryPtY);
+        for(const auto& [n, pts] : {std::make_pair("wolf", &wolfPts), std::make_pair("deer", &deerPts),
+                                    std::make_pair("boar", &boarPts), std::make_pair("fish", &fishingPts)}) {
+            printf(" | %s", n);
+            for(const auto& p : *pts) printf(" %d,%d", p.fX, p.fY);
+        }
+        printf("\n");
+        fflush(stdout);
     }
 
 	// Extra sanity check

@@ -1,7 +1,10 @@
 #include "dev-soak.h"
 
 #include "buildings/ebuilding.h"
+#include "buildings/ehuntinglodge.h"
+#include "buildings/small-house.h"
 #include "characters/actions/character-action.h"
+#include "characters/actions/ehuntaction.h"
 #include "characters/echaracter.h"
 #include "characters/gods/god-type.h"
 #include "characters/monsters/emonstertype.h"
@@ -17,7 +20,11 @@
 #include "widgets/game-widget.h"
 
 #include <algorithm>
+#include <chrono>
+#include <climits>
 #include <cstdio>
+#include <cstdlib>
+#include <thread>
 #include <filesystem>
 #include <map>
 #include <memory>
@@ -133,6 +140,80 @@ void authoredFleets(GameBoard& board) {
     }
 }
 
+// OLYMPUS_DEV_HUNT=n: a staffed hunting lodge, n tiles away from the nearest
+// game, watched for two years.
+bool huntTest(GameWidget* const gw, GameBoard& board) {
+    const int wanted = std::atoi(std::getenv("OLYMPUS_DEV_HUNT"));
+    const auto cid = playerCity(board);
+    const auto isPrey = [cid](eCharacter* const c) {
+        return c && !c->dead() && c->tile() && c->tile()->cityId() == cid &&
+               (c->type() == eCharacterType::boar || c->type() == eCharacterType::deer);
+    };
+    std::vector<eTile*> herd;
+    for(const auto c : board.characters()) if(isPrey(c)) herd.push_back(c->tile());
+    if(herd.empty()) {
+        printf("HUNT no game on this map, lodge %s\n",
+               board.availableBuilding(cid, eBuildingType::huntingLodge) ? "ALLOWED" : "not allowed");
+        return false;
+    }
+    std::vector<std::pair<int, eTile*>> spots;
+    board.iterateOverAllTiles([&](eTile* const t) {
+        if(t->cityId() != cid) return;
+        int best = INT_MAX;
+        for(const auto h : herd) best = std::min(best, std::abs(h->x() - t->x()) + std::abs(h->y() - t->y()));
+        spots.push_back({std::abs(best - wanted), t});
+    });
+    std::sort(spots.begin(), spots.end());
+    stdptr<eHuntingLodge> lodge;
+    eTile* place = nullptr;
+    int off = 0;
+    for(const auto& [d, t] : spots) {
+        const bool r = board.build(t->x(), t->y(), 2, 2, cid, board.personPlayer(), false,
+                                   [&]() { return e::make_shared<eHuntingLodge>(board, cid); });
+        if(!r) continue;
+        lodge = static_cast<eHuntingLodge*>(t->underBuilding());
+        off = d;
+        place = t;
+        break;
+    }
+    if(!lodge) { printf("HUNT no room\n"); return false; }
+    printf("HUNT lodge about %d tiles from the game (%d off), %zu animals\n", wanted, off, herd.size());
+    const int start = board.date().year();
+    int month = -1, total = 0, monthMeat = 0, maxHunters = 0;
+    while(board.date().year() < start + 2) {
+        for(int i = 0; i < 10 && lodge; i++) {
+            if(lodge->isOnFire()) printf("  lodge on fire, maintenance %d\n", lodge->maintenance());
+            gw->simulateForDev(35);
+        }
+        if(!lodge) {
+            printf("HUNT lodge destroyed in month %d after %d loads, now type %d there\n",
+                   int(board.date().month()) + 1, total, int(place->underBuildingType()));
+            return total > 0;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(3)); // the walks are searched in the background
+        lodge->setMaxEmployees(8);
+        lodge->setEmployed(8);
+        lodge->provide(eProvide::maintanance, 100);
+        const int got = lodge->take(eResourceType::meat, 8);
+        total += got; monthMeat += got;
+        int hunters = 0, prey = 0;
+        for(const auto c : board.characters()) {
+            hunters += c && c->type() == eCharacterType::hunter && !c->dead();
+            prey += isPrey(c);
+        }
+        maxHunters = std::max(maxHunters, hunters);
+        if(int(board.date().month()) != month) {
+            if(month >= 0) printf("  month %d: meat %d, hunters now %d (max %d), animals %d, %s\n", month + 1, monthMeat,
+                                  hunters, maxHunters, prey, lodge->noTarget() ? "no game found" : "hunting");
+            month = int(board.date().month());
+            monthMeat = maxHunters = 0;
+            fflush(stdout);
+        }
+    }
+    printf("HUNT total %d loads in two years\n", total);
+    return total > 0;
+}
+
 bool nextEpisode(MainWindow& window) {
     const auto c = window.campaign();
     c->episodeFinished();
@@ -186,6 +267,10 @@ bool step(MainWindow& window, SoakState& s) {
         board.setEpisodeFinishedHandler([st]() { st->fWon = true; });
         board.incDrachmas(board.personPlayer(), 50000, eFinanceTarget::giftsReceived);
         printf("episode %d: %s\n", s.fEpisode, summary(board).c_str());
+        if(std::getenv("OLYMPUS_DEV_HUNT")) {
+            finish(window, huntTest(gw, board) ? "OK" : "FAILED to hunt");
+            return false;
+        }
         if(!s.fOptions.fStamp.empty()) gw->buildStampForDev(s.fOptions.fStamp);
         if(std::getenv("OLYMPUS_DEV_AUTHORED")) authoredFleets(board);
         fflush(stdout);
@@ -243,6 +328,61 @@ bool step(MainWindow& window, SoakState& s) {
     return true;
 }
 
+}
+
+void startDevWatch(MainWindow& window, const int years) {
+    struct State { int fFrames = 0; int fMonth = -1; int fMonths = 0; };
+    const auto s = std::make_shared<State>();
+    const auto tick = std::make_shared<eSlot>();
+    *tick = [&window, years, s, tick]() {
+        const auto gw = window.gameWidget();
+        if(!gw || window.currentWidget() != gw || ++s->fFrames < 30) { window.addSlot(*tick); return; }
+        auto& board = *gw->boardForDev();
+        if(!gw->pausedForDev()) gw->pauseGame();
+        for(int i = 0; i < 25; i++) {
+            const int m = int(board.date().month());
+            if(m != s->fMonth) {
+                s->fMonth = m;
+                if(s->fMonths++ % 3 == 0) {
+                    int levels[7] = {}, dry = 0, hunters = 0, lodges = 0, ruins = 0;
+                    for(const auto b : board.buildings()) {
+                        ruins += b->type() == eBuildingType::ruins;
+                        lodges += b->type() == eBuildingType::huntingLodge;
+                        if(b->type() != eBuildingType::commonHouse) continue;
+                        const auto h = static_cast<SmallHouse*>(b);
+                        if(h->people() <= 0) continue;
+                        levels[std::clamp(h->level(), 0, 6)]++;
+                        dry += h->water() <= 0;
+                    }
+                    for(const auto c : board.characters()) hunters += c->type() == eCharacterType::hunter;
+                    printf("WATCH %s | houses %d,%d,%d,%d,%d,%d,%d without water %d, ruins %d, lodges %d hunters %d meat %d\n",
+                           summary(board).c_str(), levels[0], levels[1], levels[2], levels[3], levels[4], levels[5], levels[6],
+                           dry, ruins, lodges, hunters, board.resourceCount(playerCity(board), eResourceType::meat));
+                    for(const auto b : board.buildings()) {
+                        if(b->type() != eBuildingType::huntingLodge) continue;
+                        const auto l = static_cast<eHuntingLodge*>(b);
+                        const auto t = l->centerTile();
+                        printf("    lodge %d,%d staff %d/%d stock %d this year %d enabled %d target %d road %d\n", t->x(), t->y(),
+                               l->employed(), l->maxEmployees(), l->resource(), l->producedThisYear(), l->enabled(), !l->noTarget(),
+                               int(l->surroundingRoad(false, true).size()));
+                    }
+                    for(const auto c : board.characters()) {
+                        const auto ct = c->type();
+                        if(!c->tile() || (ct != eCharacterType::hunter && ct != eCharacterType::boar && ct != eCharacterType::deer)) continue;
+                        const auto a = dynamic_cast<eHuntAction*>(c->action());
+                        printf("    %s %d,%d city %d %s\n", ct == eCharacterType::hunter ? "hunter" : ct == eCharacterType::boar ? "boar" : "deer",
+                               c->tile()->x(), c->tile()->y(), int(c->tile()->cityId()), c->dead() ? "dead" : "");
+                        if(a) printf("      stage %d wait %d\n", int(a->stage()), a->waitRemaining());
+                    }
+                    fflush(stdout);
+                }
+                if(s->fMonths > years*12) { finish(window, "OK"); return; }
+            }
+            for(int j = 0; j < 5; j++) gw->simulateForDev(35);
+        }
+        window.addSlot(*tick);
+    };
+    window.addSlot(*tick);
 }
 
 void startDevSoak(MainWindow& window, const DevSoakOptions& options) {

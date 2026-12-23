@@ -63,6 +63,7 @@ struct Numbers {
     static int sFisheryUnpackTime;
 
     static int sHuntingLodgeWaitPeriod;
+    static int sHunterMaxDistance;
 
     static int sMintDrachmasPerSilver;
 

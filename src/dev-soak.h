@@ -16,6 +16,9 @@ struct DevSoakOptions {
     bool fEvents = true;
 };
 
+// Lets the loaded game run for some years and reports on its houses.
+void startDevWatch(MainWindow& window, const int years);
+
 void startDevSoak(MainWindow& window, const DevSoakOptions& options);
 
 #endif // DEV_SOAK_H

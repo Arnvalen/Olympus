@@ -2462,7 +2462,11 @@ void eBuilding::incTime(const int by) {
             mFireRiskUpdate = 0;
             const auto pid = playerId();
             const auto diff = b.difficulty(pid);
-            const int fireRisk = DifficultyHelpers::fireRisk(diff, mType);
+            const auto villa = mType == eBuildingType::eliteHousing ?
+                                   dynamic_cast<eHouseBase*>(this) : nullptr;
+            const int fireRisk = villa ?
+                DifficultyHelpers::eliteFireRisk(diff, villa->level()) :
+                DifficultyHelpers::fireRisk(diff, mType);
             if(fireRisk && sFlammable(type())) {
                 const int m4 = Numbers::sFireRiskPeriodTable[mMaintance];
                 const int firePeriod = m4/(Numbers::sDayLength*fireRisk);

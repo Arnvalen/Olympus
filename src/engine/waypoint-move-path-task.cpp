@@ -17,6 +17,7 @@ eWaypointMovePathTask::eWaypointMovePathTask(ePatrolBuildingBase * const b,
     mWalkable = WalkableObject::sCreateRect(b, walkable);
 
     mBothDirections = b->bothDirections();
+    mMaxDistance = b->maxDistance();
     {
         const auto cid = b->cityId();
         auto& board = b->getBoard();
@@ -33,7 +34,7 @@ eWaypointMovePathTask::eWaypointMovePathTask(ePatrolBuildingBase * const b,
 }
 
 void eWaypointMovePathTask::run(eThreadBoard &data) {
-    const int maxDistance = Numbers::sPatrolerMaxDistance;
+    const int maxDistance = mMaxDistance;
 
     for(int j = 0; j < (mBothDirections ? 2 : 1); j++) {
         int distance = 0;

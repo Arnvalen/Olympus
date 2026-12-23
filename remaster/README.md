@@ -100,6 +100,17 @@ Les packs déjà faits sont ignorés ; `--only Zeus_Terrain` en refait un seul.
   24 au plus à la fois par attaquant, les suivants attendent. Réglable dans l'éditeur.
 - Vitesse : « 1x » suit désormais le réglage d'usine (90 %) de `Zeus.exe`, soit 18 s par mois ; le moteur allait
   deux fois plus vite. Paliers de 0,3x à 8x, puis TURBO. `OLYMPUS_DEV_PACE=20` avec `--dev-load-recent` la mesure.
+- Marche : 15 images par case comme dans `Zeus.exe` (10 auparavant) ; les pieds ne glissent plus.
+- Chasse : comme dans `Zeus.exe`, le gibier se cherche sur toute la carte (60 cases auparavant), jusqu'à trois
+  chasseurs par pavillon selon le personnel (un seul auparavant), chacun sa proie. Troupeaux de 7 bêtes, repousse
+  plus lente. Une carte sans point de sanglier ni de cerf n'a pas de gibier, dans l'original non plus.
+- Règles recalées sur l'original : coûts, risques d'incendie et d'effondrement par difficulté lus dans
+  `Model/Zeus_Model_*.txt` ; employés des sanctuaires et de l'atelier de sculpture ; longueur des patrouilles par
+  métier (`ePatrolBuildingBase::sMaxDistance`) ; attrait de l'abattoir et des arbres fruitiers ; durée de
+  fabrication de l'huile et du vin.
+- Maisons : l'eau s'épuise quand la fontaine ne passe plus, la culture ne baisse plus deux fois trop vite.
+- Vérification : `OLYMPUS_DEV_HUNT=n` avec `--dev-soak` (pavillon à n cases du gibier), `OLYMPUS_DEV_WATCH=années` avec
+  `--dev-load-recent` (état d'une partie), `OLYMPUS_DEV_POINTS=1` (points de gibier d'une carte).
 - Transports ennemis : leur propre image et leurs valeurs d'origine (100 points de vie en général, sans arme).
 - Tracés de debug des invasions masqués, sauf avec `OLYMPUS_DEBUG_INVASIONS`.
 - `dist-assets/Text/language.txt` traduit en français.

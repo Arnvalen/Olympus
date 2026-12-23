@@ -62,6 +62,7 @@ int Numbers::sFisheryBoatBuildTime;
 int Numbers::sFisheryUnpackTime;
 
 int Numbers::sHuntingLodgeWaitPeriod;
+int Numbers::sHunterMaxDistance;
 
 int Numbers::sMintDrachmasPerSilver;
 
@@ -344,17 +345,17 @@ void Numbers::sLoad(const std::string& path) {
 
     loadI("earthquake_progress_period_i", sEarthquakeProgressPeriod, 500, 1, 10000);
 
-    loadI("boar_max_count_i", sBoarMaxCount, 8, 2, 100);
-    loadI("boar_spawn_period_i", sBoarSpawnPeriod, 4000, 1, 100000);
-    loadI("deer_max_count_i", sDeerMaxCount, 8, 2, 100);
-    loadI("deer_spawn_period_i", sDeerSpawnPeriod, 4000, 1, 100000);
-    loadI("wolf_max_count_i", sWolfMaxCount, 8, 2, 100);
+    loadI("boar_max_count_i", sBoarMaxCount, 7, 2, 100);
+    loadI("boar_spawn_period_i", sBoarSpawnPeriod, 8860, 1, 100000);
+    loadI("deer_max_count_i", sDeerMaxCount, 7, 2, 100);
+    loadI("deer_spawn_period_i", sDeerSpawnPeriod, 8860, 1, 100000);
+    loadI("wolf_max_count_i", sWolfMaxCount, 7, 2, 100);
     loadI("wolf_spawn_period_i", sWolfSpawnPeriod, 4000, 1, 100000);
     loadI("wolf_hunt_wait_i", sWolfHuntWait, 20, 1, 1000);
     loadI("wolf_hunt_distance_i", sWolfHuntDistance, 15, 1, 1000);
 
-    loadI("olive_press_processing_period_i", sOlivePressProcessingPeriod, 20000, 1, 1000000);
-    loadI("winery_processing_period_i", sWineryProcessingPeriod, 20000, 1, 1000000);
+    loadI("olive_press_processing_period_i", sOlivePressProcessingPeriod, 21000, 1, 1000000);
+    loadI("winery_processing_period_i", sWineryProcessingPeriod, 21000, 1, 1000000);
     loadI("armory_processing_period_i", sArmoryProcessingPeriod, 21000, 1, 1000000);
     loadI("sculpture_studio_processing_period_i", sSculptureStudioProcessingPeriod, 21000, 1, 1000000);
 
@@ -380,7 +381,8 @@ void Numbers::sLoad(const std::string& path) {
     loadI("fishery_boat_build_time_i", sFisheryBoatBuildTime, 40000, 1, 1000000);
     loadI("fishery_unpack_time_i", sFisheryUnpackTime, 10000, 1, 1000000);
 
-    loadI("hunting_lodge_wait_period_i", sHuntingLodgeWaitPeriod, 5000, 1, 1000000);
+    loadI("hunting_lodge_wait_period_i", sHuntingLodgeWaitPeriod, 656, 1, 1000000);
+    loadI("hunter_max_distance_i", sHunterMaxDistance, 1000, 5, 10000);
 
     loadI("mint_drachmas_per_silver_i", sMintDrachmasPerSilver, 50, 0, 1000);
 

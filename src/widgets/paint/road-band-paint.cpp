@@ -71,6 +71,7 @@ void GameWidget::addPatrolWalkerPreview(eTile* const start,
                                   eTile* const home,
                                   eRoadPreviewPath& path,
                                   const std::shared_ptr<WalkableObject>& walkable,
+                                  const int maxDistance,
                                   const bool includeAgoraRoads,
                                   const SDL_Rect* const despawnRect)
 {
@@ -123,7 +124,7 @@ void GameWidget::addPatrolWalkerPreview(eTile* const start,
         auto tile = start;
         auto o = static_cast<eOrientation>(2*(sample % 4));
         std::vector<eTile*> outbound;
-        for(int time = 0; time <= Numbers::sPatrolerMaxDistance && tile;
+        for(int time = 0; time <= maxDistance && tile;
             time++) {
             addPreviewTile(tile, path, includeAgoraRoads);
             outbound.push_back(tile);
@@ -138,7 +139,7 @@ void GameWidget::addPatrolWalkerPreview(eTile* const start,
                 const int id = seed % options.size();
                 return options[id];
             };
-            const int simTime = sample*(Numbers::sPatrolerMaxDistance + 1) +
+            const int simTime = sample*(maxDistance + 1) +
                                 time + 1;
             const auto state = ePatrolMoveAction::sNextTurn(
                 tile, true, *walkable, useTimes, o, simTime, picker);
@@ -185,13 +186,13 @@ void GameWidget::addPatrolBuildingRoadPreview(
         walkable = WalkableObject::sCreateRoadblock();
         if(building->bothDirections() && roads.back() != spawnTile) {
             addPatrolWalkerPreview(roads.back(), home, path, walkable,
-                                   false, despawnRect);
+                                   building->maxDistance(), false, despawnRect);
         }
     }
 
     if(!spawnTile || !home || !walkable) return;
     addPatrolWalkerPreview(spawnTile, home, path, walkable,
-                           includeAgoraRoads, despawnRect);
+                           building->maxDistance(), includeAgoraRoads, despawnRect);
 }
 
 void GameWidget::addPathBands(const std::vector<eTile*>& tiles,
@@ -269,6 +270,7 @@ void GameWidget::drawRoadBands(const std::vector<eTile*>& roads,
     const auto start = roads.front();
     eRoadPreviewPath path;
     const auto walkable = WalkableObject::sCreateRoadblock();
-    addPatrolWalkerPreview(start, start, path, walkable);
+    addPatrolWalkerPreview(start, start, path, walkable,
+                           ePatrolBuildingBase::sMaxDistance(eBuildingType::commonAgora));
     drawRoadPreview(path, start, tp, trrTexs);
 }

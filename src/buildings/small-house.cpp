@@ -184,7 +184,7 @@ void SmallHouse::timeChanged(const int by)
         eHouseBase::timeChanged(by);
         return;
     }
-    mUpdateCulture += by;
+    mUpdateWater += by;
     if (mUpdateWater > Numbers::sHouseWaterDecrementPeriod)
     {
         mUpdateWater = 0;

@@ -18,7 +18,7 @@ eAresSanctuary::eAresSanctuary(
         const int sw, const int sh, GameBoard& board,
         const eCityId cid) :
     eSanctuaryWithWarriors(board, eBuildingType::templeAres,
-                           sw, sh, 60, cid) {}
+                           sw, sh, 50, cid) {}
 
 void eSanctuaryWithWarriors::erase() {
     eSanctuary::erase();

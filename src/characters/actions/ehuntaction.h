@@ -20,6 +20,13 @@ public:
 
     void increment(const int by) override;
     bool decide() override;
+
+    eHuntActionStage stage() const { return mStage; }
+    int waitRemaining() const { return mWaitRemaining; }
+
+    // True when another hunter than `except` already stalks this animal.
+    static bool sReserved(const eCharacter* const prey,
+                          const eHuntAction* const except);
 protected:
     void serializeFields(SaveArchive& ar) override;
     void resumeFromSavedState() override;
@@ -35,6 +42,7 @@ private:
     bool mNoResource = false;
     eHuntActionStage mStage = eHuntActionStage::idle;
     int mWaitRemaining = 0;
+    stdptr<eCharacter> mPrey;
 };
 
 #endif // EHUNTACTION_H
