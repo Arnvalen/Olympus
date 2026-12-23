@@ -49,7 +49,7 @@ std::shared_ptr<Texture> FireFighter::getTexture(const eTileSize size) const {
     if(!coll) return nullptr;
     const int s = coll->size();
     if(s == 0) return nullptr;
-    int t = textureTime() - actionStartTime();
+    int t = actionFrame();
     if(!wrap) {
         t = std::clamp(t, 0, s - 1);
     } else if(boomerang) {

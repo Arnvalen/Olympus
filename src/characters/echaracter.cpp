@@ -377,6 +377,15 @@ eTeamId eCharacter::teamId() const {
     return board.playerIdToTeamId(pid);
 }
 
+int eCharacter::actionFrame() const {
+    const auto a = actionType();
+    if(a != eCharacterActionType::walk && a != eCharacterActionType::carry) {
+        return textureTime() - actionStartTime();
+    }
+    // 200 time units per tile at the usual speed of 52.5 tiles a month
+    return (time() - actionStartTime()*sTextureTimeDivisor)*15/200;
+}
+
 std::shared_ptr<Texture> eCharacter::getTexture(
         const TextureCollection* const coll,
         const bool wrap, const bool reverse,
@@ -384,7 +393,7 @@ std::shared_ptr<Texture> eCharacter::getTexture(
     if(!coll) return nullptr;
     const int s = coll->size();
     if(s == 0) return nullptr;
-    int t = textureTime() - actionStartTime();
+    int t = actionFrame();
     if(disappear && t >= s) return nullptr;
     if(reverse) t = s - t - 1;
     if(!wrap) t = std::clamp(t, 0, s - 1);

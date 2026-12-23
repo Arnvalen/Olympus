@@ -57,6 +57,9 @@ public:
     int time() const { return mTime; }
     static const int sTextureTimeDivisor = 20;
     int textureTime() const { return time()/sTextureTimeDivisor; }
+    // Frames since the action began. A walk shows 15 frames per tile, as in
+    // Zeus.exe (one per step, 15 steps per tile), so that the feet do not slide.
+    int actionFrame() const;
     eOrientation orientation() const { return mOrientation; }
     eOrientation rotatedOrientation() const;
 
