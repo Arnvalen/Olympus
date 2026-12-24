@@ -91,7 +91,7 @@ void eSanctuaryInfoWidget::initialize(eMonument* const m) {
                 if(days > 0) {
                     // "This Sanctuary is active for another X days"
                     const auto txt = Language::zeusText(132, 8) +
-                                     " " + std::to_string(days) + " jours";
+                                     " " + std::to_string(days) + uiText(" jours", " days");
                     lines.push_back({makeLbl(txt)});
                 } else {
                     // "We are conducting sacrifices right now."

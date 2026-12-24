@@ -136,7 +136,14 @@ Les packs déjà faits sont ignorés ; `--only Zeus_Terrain` en refait un seul.
   `--dev-load-recent` (état d'une partie), `OLYMPUS_DEV_POINTS=1` (points de gibier d'une carte).
 - Transports ennemis : leur propre image et leurs valeurs d'origine (100 points de vie en général, sans arme).
 - Tracés de debug des invasions masqués, sauf avec `OLYMPUS_DEBUG_INVASIONS`.
-- `dist-assets/Text/language.txt` traduit en français.
+- **Deux langues, français et anglais** : bouton « Langue » en haut à droite du menu principal, ou Options > Général > « Langue / Language », y compris en pleine partie. Le choix est gardé dans `settings.txt`.
+  - Français : textes du jeu installé (`Zeus_Text.eng`, `Zeus_MM.eng`, `Model/Zeus eventmsg.txt`) et `Text/language.txt`.
+  - Anglais : dossier `Text/English` (`dist-assets/Text/English` dans les sources). Les noms de cités et de dirigeants des anciennes sauvegardes suivent aussi.
+  - Récits des épisodes et didacticiels : lus dans `Text/English/Zeus_MM.eng` (facultatif : celui d'un jeu anglais, ou une traduction). Aventures de fans : lues dans `Text/English/Adventures/<nom du .txt de l'aventure>` (facultatif). Ces textes appartiennent à leurs auteurs et ne sont donc pas publiés ici ; sans eux, seuls les titres et les descriptions des 16 aventures d'origine sont en anglais.
+  - Noms de villes et de chefs écrits dans les aventures : table `Text/English/names.txt` (`français=anglais`, cp1252).
+  - Restent en français : les voix.
+  - Dans le code, un texte du moteur s'écrit `uiText("français", "English")`.
+  - `--dev-lang en|fr` force la langue d'un test sans toucher aux réglages.
 
 ## À savoir
 

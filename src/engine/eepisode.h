@@ -19,6 +19,7 @@ struct eEpisode {
                            const int id = -1) const;
 
     void clear();
+    void reloadTexts(); // those of the original adventures
 
     GameBoard* fBoard = nullptr;
     WorldBoard* fWorldBoard = nullptr;

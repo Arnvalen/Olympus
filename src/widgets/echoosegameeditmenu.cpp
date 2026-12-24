@@ -415,7 +415,7 @@ void eChooseGameEditMenu::initialize(const bool editor) {
     mTitle = new eLabel(window());
     mTitle->setFontSizeS();
     mTitle->setNoPadding();
-    mTitle->setText("Height");
+    mTitle->setText(uiText("Relief", "Height"));
     mTitle->fitContent();
     mTitle->setText("");
     mTitle->setYellowFontColor();
@@ -497,7 +497,7 @@ void eChooseGameEditMenu::initialize(const bool editor) {
             addEntries(poseidonGlossaries);
         }
         if(!otherGlossaries.empty()) {
-            addSectionLabel("--- autres ---");
+            addSectionLabel(uiText("--- autres ---", "--- other ---"));
             addEntries(otherGlossaries);
         }
 

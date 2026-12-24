@@ -48,6 +48,7 @@ public:
     void setUpscaleFactor(const int factor);
     void setUiScale(const int scale);
     void setTopSidebarScale(const int scale);
+    void setLanguage(const eLanguage lang);
     void setDisplayMode(const int mode);
     void applyPostprocessFilters();
     void setKeyScrollSpeed(const int speed);

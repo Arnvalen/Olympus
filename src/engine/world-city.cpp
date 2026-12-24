@@ -815,13 +815,28 @@ void WorldCity::serialize(SaveArchive &ar, WorldBoard *board)
     ar.field("bribeMonthsAgo", mBribeMonthsAgo);
     ar.field("lastInvasionEndMonthsAgo", mLastInvasionEndMonthsAgo, -1);
 
-    if (ar.reading()) {
-        if (mNameString > -1 && mNameString < 82) {
-            mName = Language::zeusText(21, mNameString);
-        }
-        if (mLeaderString > -1 && mLeaderString < 84) {
-            mLeader = Language::zeusText(139, mLeaderString);
-        }
+    if (ar.reading()) reloadNames();
+}
+
+void WorldCity::setNameId(const int id)
+{
+    mNameString = id;
+    reloadNames();
+}
+
+void WorldCity::reloadNames()
+{
+    // Saves made before the game had two languages only hold the name.
+    if (mNameString < 0) mNameString = Language::indexOf(21, 82, mName);
+    if (mNameString > -1 && mNameString < 82) {
+        mName = Language::zeusText(21, mNameString);
+    } else {
+        mName = Language::customName(mName);
+    }
+    if (mLeaderString > -1 && mLeaderString < 84) {
+        mLeader = Language::zeusText(139, mLeaderString);
+    } else {
+        mLeader = Language::customName(mLeader);
     }
 }
 

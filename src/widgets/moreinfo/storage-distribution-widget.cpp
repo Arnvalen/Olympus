@@ -54,19 +54,19 @@ void StorageDistributionWidget::initialize(
 
     // header row
     {
-        const auto amtHdr = new eLabel("Quantité", window());
+        const auto amtHdr = new eLabel(uiText("Quantité", "Amount"), window());
         amtHdr->setFontSizeXS();
         amtHdr->setNoPadding();
         amtHdr->fitContent();
-        const auto sHdr = new eLabel("Stockage", window());
+        const auto sHdr = new eLabel(uiText("Stockage", "Stockpile"), window());
         sHdr->setFontSizeXS();
         sHdr->setNoPadding();
         sHdr->fitContent();
-        const auto mHdr = new eLabel("Activité", window());
+        const auto mHdr = new eLabel(uiText("Activité", "Mothball"), window());
         mHdr->setFontSizeXS();
         mHdr->setNoPadding();
         mHdr->fitContent();
-        const auto twHdr = new eLabel("Commerce", window());
+        const auto twHdr = new eLabel(uiText("Commerce", "Trading"), window());
         twHdr->setFontSizeXS();
         twHdr->setNoPadding();
         twHdr->fitContent();
@@ -80,7 +80,7 @@ void StorageDistributionWidget::initialize(
         expHdr->fitContent();
         const auto spacer = new eWidget(window());
         spacer->setNoPadding();
-        const auto nameHdr = new eLabel("Nom", window());
+        const auto nameHdr = new eLabel(uiText("Nom", "Name"), window());
         nameHdr->setFontSizeXS();
         nameHdr->setNoPadding();
         nameHdr->fitContent();
@@ -134,14 +134,14 @@ void StorageDistributionWidget::initialize(
             {
                 icon->setTextureColorMod(128, 128, 128);
                 nameLabel->setDarkFontColor();
-                stockpileBtn->setText("en réserve");
+                stockpileBtn->setText(uiText("en réserve", "stockpiling"));
                 stockpileBtn->setDarkFontColor();
             }
             else
             {
                 icon->setTextureColorMod(255, 255, 255);
                 nameLabel->setLightFontColor();
-                stockpileBtn->setText("utilisé");
+                stockpileBtn->setText(uiText("utilisé", "using"));
                 stockpileBtn->setLightFontColor();
             }
         };
@@ -176,12 +176,12 @@ void StorageDistributionWidget::initialize(
         mothballBtn->setFontSizeXS();
         if (shutdown)
         {
-            mothballBtn->setText("arrêté");
+            mothballBtn->setText(uiText("arrêté", "disabled"));
             mothballBtn->setDarkFontColor();
         }
         else
         {
-            mothballBtn->setText("en marche");
+            mothballBtn->setText(uiText("en marche", "working"));
             mothballBtn->setLightFontColor();
         }
         mothballBtn->fitHeight();
@@ -189,22 +189,22 @@ void StorageDistributionWidget::initialize(
                                     {
             const auto c = board.boardCityWithId(cid);
             if(!c) return;
-            if(c->isShutDown(t)) { c->removeShutDown(t); mothballBtn->setText("en marche");  mothballBtn->setLightFontColor(); }
-            else                 { c->addShutDown(t);    mothballBtn->setText("arrêté"); mothballBtn->setDarkFontColor(); } });
+            if(c->isShutDown(t)) { c->removeShutDown(t); mothballBtn->setText(uiText("en marche", "working"));  mothballBtn->setLightFontColor(); }
+            else                 { c->addShutDown(t);    mothballBtn->setText(uiText("arrêté", "disabled")); mothballBtn->setDarkFontColor(); } });
         mMothballButtons.push_back(mothballBtn);
 
         const bool noTrade = city && city->isNoTrading(t);
         const auto tradeBtn = new eMicroButton(window());
         tradeBtn->setNoPadding();
         tradeBtn->setFontSizeXS();
-        if(noTrade) { tradeBtn->setText("arrêté"); tradeBtn->setDarkFontColor(); }
-        else        { tradeBtn->setText("ouvert");  tradeBtn->setLightFontColor(); }
+        if(noTrade) { tradeBtn->setText(uiText("arrêté", "disabled")); tradeBtn->setDarkFontColor(); }
+        else        { tradeBtn->setText(uiText("ouvert", "trading"));  tradeBtn->setLightFontColor(); }
         tradeBtn->fitHeight();
         tradeBtn->setPressAction([&board, cid, t, tradeBtn]() {
             const auto c = board.boardCityWithId(cid);
             if(!c) return;
-            if(c->isNoTrading(t)) { c->removeNoTrading(t); tradeBtn->setText("ouvert");  tradeBtn->setLightFontColor(); }
-            else                  { c->addNoTrading(t);    tradeBtn->setText("arrêté"); tradeBtn->setDarkFontColor(); }
+            if(c->isNoTrading(t)) { c->removeNoTrading(t); tradeBtn->setText(uiText("ouvert", "trading"));  tradeBtn->setLightFontColor(); }
+            else                  { c->addNoTrading(t);    tradeBtn->setText(uiText("arrêté", "disabled")); tradeBtn->setDarkFontColor(); }
         });
 
         const auto impLabel = new eLabel(city ? std::to_string(city->totalImported(t)) : "-", window());

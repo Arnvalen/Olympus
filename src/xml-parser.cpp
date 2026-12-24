@@ -36,6 +36,21 @@ void skipTo(const std::string& line, const char c, int& index) {
     }
 }
 
+// Ends a text read up to its closing tag
+void decodeEntities(std::string& str) {
+    static const std::pair<const char*, char> entities[] = {
+        {"&quot;", '"'}, {"&apos;", '\''}, {"&lt;", '<'}, {"&gt;", '>'},
+        {"&amp;", '&'} // last, so that nothing is decoded twice
+    };
+    for(const auto& e : entities) {
+        const std::string name = e.first;
+        size_t i = 0;
+        while((i = str.find(name, i)) != std::string::npos) {
+            str.replace(i++, name.size(), 1, e.second);
+        }
+    }
+}
+
 bool readId(const std::string& line,
             const int oldIndex,
             int& newIndex,
@@ -113,6 +128,7 @@ bool XmlParser::sParse(eTextStrings& strings,
                 while(index < ls && line[index] != '<') {
                     str.push_back(line[index++]);
                 }
+                decodeEntities(str);
                 continue;
             }
         }
@@ -166,6 +182,7 @@ bool XmlParser::sParse(eMMStrings& strings,
                 while(index < ls && line[index] != '<') {
                     str.push_back(line[index++]);
                 }
+                decodeEntities(str);
                 continue;
             }
         }
@@ -180,6 +197,7 @@ bool XmlParser::sParse(eMMStrings& strings,
                 while(index < ls && line[index] != '<') {
                     str.push_back(line[index++]);
                 }
+                decodeEntities(str);
                 continue;
             }
         }
@@ -197,6 +215,7 @@ bool XmlParser::sParse(eMMStrings& strings,
                 while(index < ls && line[index] != '<') {
                     str.push_back(line[index++]);
                 }
+                decodeEntities(str);
                 continue;
             }
         }

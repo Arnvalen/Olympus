@@ -622,9 +622,9 @@ void handleRepair(GameBoard &board, GameWidget *const widget,
 
     if (totalCost > 0)
     {
-        const auto title = "Réparer les bâtiments";
+        const auto title = uiText("Réparer les bâtiments", "Repair buildings");
         const int feePercent = static_cast<int>((repairFee(diff) - 1.0) * 100 + 0.5);
-        const auto text = "Coût des réparations : " + std::to_string(totalCost) + " drachmes (" + std::to_string(feePercent) + " % de frais). Continuer ?";
+        const auto text = uiText("Coût des réparations : ", "Repair cost: ") + std::to_string(totalCost) + uiText(" drachmes (", " drachmas (") + std::to_string(feePercent) + uiText(" % de frais). Continuer ?", "% fee). Proceed?");
         const auto acceptA = [groups, totalCost, ppid, cid, &board, editorMode]()
         {
             for (const auto &g : groups)

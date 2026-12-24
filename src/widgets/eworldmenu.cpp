@@ -167,7 +167,7 @@ void eWorldMenu::initialize(const eAction& openRequest,
         const auto wat = eButton::sCreate(coll.fWorldBigButton, window(), this);
         scaleBtn(wat);
 
-        mAttitudeLabel = new eLabel("inconnue", window());
+        mAttitudeLabel = new eLabel(uiText("inconnue", "unknown"), window());
         mAttitudeLabel->setTooltip(Language::zeusText(44, 333));
         mAttitudeLabel->setFontSizeS();
         mAttitudeLabel->fitContent();

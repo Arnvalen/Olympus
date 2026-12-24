@@ -252,6 +252,10 @@ int main(int argc, char* argv[]) {
     Numbers::sLoad();
     Settings settings;
     settings.read();
+    const auto lang = std::find(args.begin(), args.end(), "--dev-lang");
+    if(std::distance(lang, args.end()) > 1) {
+        settings.fLanguage = *(lang + 1) == "en" ? eLanguage::english : eLanguage::french;
+    }
 
     int r = 0;
     {

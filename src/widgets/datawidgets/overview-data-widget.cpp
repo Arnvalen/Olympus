@@ -92,7 +92,7 @@ public:
         mValueLabel->setText(txt);
         mValueLabel->fitContent();
         // Longer words (French, German...) would run into each other.
-        if(mTitleLabel->width() + mValueLabel->width() > width()) {
+        if(mTitleLabel->width() + mValueLabel->width() + scalePx(3) > width()) {
             mTitleLabel->setFontSizeXXS();
             mTitleLabel->fitContent();
             mValueLabel->setFontSizeXXS();
@@ -132,7 +132,9 @@ void OverviewDataWidget::initialize() {
 
     mFoodLevel = new eOverviewEntry(window());
     mFoodLevel->setWidth(innerW);
-    mFoodLevel->initialize(Language::zeusText(61, 4)); // food level
+    // "Food level" runs into "Too low"
+    mFoodLevel->initialize(Language::english() ? "Food" :
+                               Language::zeusText(61, 4)); // food level
     inner->addWidget(mFoodLevel);
 
     mUnemployment = new eOverviewEntry(window());

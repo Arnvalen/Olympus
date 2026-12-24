@@ -152,6 +152,8 @@ void Settings::write() const {
             std::to_string(static_cast<int>(fUiScale)) << "\"" << "\n";
     file << "top_sidebar_scale" << " " << "\"" <<
             std::to_string(fTopSidebarScale) << "\"" << "\n";
+    file << "language" << " " << "\"" <<
+            (fLanguage == eLanguage::english ? "en" : "fr") << "\"" << "\n";
     file << "interpolation" << " " << "\"" <<
             std::to_string(static_cast<int>(fInterpolation)) << "\"" << "\n";
     file << "upscale" << " " << "\"" <<
@@ -301,6 +303,8 @@ void Settings::read() {
     if(!topSidebarScaleStr.empty()) {
         fTopSidebarScale = clampTopSidebarScale(std::stoi(topSidebarScaleStr));
     }
+    if(settings["language"] == "en") fLanguage = eLanguage::english;
+    else if(settings["language"] == "fr") fLanguage = eLanguage::french;
     const auto interpolationStr = settings["interpolation"];
     if(!interpolationStr.empty()) {
         const int v = std::stoi(interpolationStr);

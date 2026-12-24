@@ -9,6 +9,8 @@
 #include "widgets/eworldwidget.h"
 #include "widgets/echoosegameeditmenu.h"
 #include "widgets/eoptionsdata.h"
+#include "engine/ecampaign.h"
+#include "messages.h"
 #include "widgets/eselectcolonywidget.h"
 #include "widgets/etooltip.h"
 
@@ -130,6 +132,7 @@ bool MainWindow::initialize(const Settings& settings, const bool offscreen) {
     setResolution(res);
     setDisplayMode(settings.fDisplayMode);
     mSettings = settings;
+    Language::setCurrent(mSettings.fLanguage);
     applyPostprocessFilters();
     if(offscreen) {
         SDL_SetWindowPosition(window, -32000, -32000);
@@ -289,6 +292,20 @@ void MainWindow::setUiScale(const int scale) {
     mSettings.write();
     if(mSettings.fUiScale != oldScale && mGW) {
         mGW->reloadUiPreservingOverlays();
+    }
+}
+
+void MainWindow::setLanguage(const eLanguage lang) {
+    if(lang == Language::current()) return;
+    mSettings.fLanguage = lang;
+    mSettings.write();
+    Language::setCurrent(lang);
+    Language::load();
+    if(Messages::loaded()) Messages::reload();
+    if(mCampaign) mCampaign->reloadTexts();
+    if(mWW && mWidget != mWW) { // built with the texts of the other language
+        mWW->deleteLater();
+        mWW = nullptr;
     }
 }
 
@@ -606,6 +623,7 @@ bool MainWindow::loadGame(const std::string& path) {
         SaveArchive campaignAr(src);
         c->serialize(campaignAr);
     }
+    c->reloadTexts();
     c->loadStrings();
     c->loadNumbers();
     src.handlePostFuncs();
@@ -721,6 +739,12 @@ void MainWindow::showMainMenu() {
         showRosterOfLeaders();
     };
 
+    const auto languageAction = [this]() {
+        setLanguage(Language::english() ? eLanguage::french :
+                                          eLanguage::english);
+        showMainMenu();
+    };
+
     mm->initialize(continueGameAction,
                    !recentSave.empty(),
                    newGameAction,
@@ -728,7 +752,8 @@ void MainWindow::showMainMenu() {
                    editGameAction,
                    optionsAction,
                    quitAction,
-                   leaderAction);
+                   leaderAction,
+                   languageAction);
 }
 
 void MainWindow::applyGraphicsSettings(const Settings& settings) {

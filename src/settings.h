@@ -4,6 +4,7 @@
 #include "widgets/eresolution.h"
 #include "engine/etile.h"
 #include "engine/difficulty.h"
+#include "language.h"
 
 #include <SDL2/SDL_scancode.h>
 
@@ -105,6 +106,7 @@ struct Settings {
     eResolution fRes = eResolution(1280, 720);
     eUIScale fUiScale = eUIScale::small;
     int fTopSidebarScale = 1;
+    eLanguage fLanguage = eLanguage::french;
 
     // Whole-frame upscale (window-level D3D11 pass).
     Interpolation fInterpolation = Interpolation::cubic;

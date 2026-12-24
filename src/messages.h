@@ -109,6 +109,7 @@ public:
 
     static bool load();
     static bool loaded();
+    static void reload(); // after a change of language
 
     static std::string message(const std::string& key);
     static MessageType favorMessage(const MessageType& reason);

@@ -248,7 +248,7 @@ void eEditorMainMenu::initialize(const stdsptr<eCampaign>& campaign) {
     titleText->setPaddingXS();
     titleText->setType(eFrameType::inner);
     titleText->setWidth(ewww);
-    titleText->setText("Height");
+    titleText->setText(uiText("Relief", "Height"));
     titleText->fitHeight();
     titleText->setText("");
     textW->addWidget(titleText);

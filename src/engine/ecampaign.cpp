@@ -137,7 +137,8 @@ std::string eCampaign::adventureVictoryAudioFilePath() const {
     }
 }
 
-bool eCampaign::sLoadStrings(const std::string& path, eMap& map) {
+static bool loadStringsFile(const std::string& path,
+                            std::map<std::string, std::string>& map) {
     std::ifstream file(path);
     if(!file.good()) {
         return false;
@@ -182,6 +183,18 @@ bool eCampaign::sLoadStrings(const std::string& path, eMap& map) {
     return true;
 }
 
+bool eCampaign::sLoadStrings(const std::string& path, eMap& map) {
+    if(!loadStringsFile(path, map)) return false;
+    const auto translated = Language::adventurePath(path);
+    if(translated.empty()) return true;
+    eMap texts;
+    loadStringsFile(translated, texts);
+    for(const auto& t : texts) {
+        if(!t.second.empty()) map[t.first] = t.second;
+    }
+    return true;
+}
+
 bool eCampaign::loadStrings() {
     const auto baseDir = mIsPak ? GameDir::pakAdventuresDir() :
                                   GameDir::adventuresDir();
@@ -218,6 +231,22 @@ bool eCampaign::loadStrings() {
         e->fSelection = map[selectionK];
     }
     return true;
+}
+
+void eCampaign::reloadTexts() {
+    for(const auto& c : mWorldBoard.cities()) {
+        if(c) c->reloadNames();
+    }
+    if(!mIsPak) return;
+    if(mBriefId != 0) {
+        const auto& brief = Language::zeusMM(mBriefId);
+        mTitle = brief.fTitle;
+        mIntroduction = brief.fContent;
+    }
+    if(mCompleteId != 0) mComplete = Language::zeusMM(mCompleteId).fContent;
+    for(const auto& e : mParentCityEpisodes) e->reloadTexts();
+    for(const auto& e : mColonyEpisodes) e->reloadTexts();
+    loadStrings(); // a fan adventure brings its own
 }
 
 bool eCampaign::writeStrings(const std::string& path) const {

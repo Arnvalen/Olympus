@@ -136,7 +136,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 8;
             const double eff = maxYearly > 0 ? (double)fb->producedThisYear() / maxYearly : 0;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(fb->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(fb->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(fb, employmentInfo);
             const eMonth hm = fb->nextHarvestMonth();
@@ -200,7 +200,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             const int maxYearly = (360 * Numbers::sDayLength) / pb->processWaitTime();
             const double eff = maxYearly > 0 ? (double)pb->producedThisYear() / maxYearly : 0;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(pb->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(pb->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(pb, employmentInfo);
             ebWid->addText(info);
@@ -219,7 +219,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 8;
             const double eff = (double)sb->producedThisYear() / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(sb->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(sb->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(sb, employmentInfo);
             ebWid->addText(info);
@@ -253,7 +253,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             const int producedLoads = gl->producedThisYear() / eGrowersLodge::sUnitsPerLoad;
             const double eff = (double)producedLoads / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(producedLoads) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(producedLoads) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(gl, employmentInfo);
             ebWid->addText(info);
@@ -269,7 +269,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 12;
             const double eff = (double)hl->producedThisYear() / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(hl->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(hl->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(hl, employmentInfo);
             ebWid->addText(info);
@@ -285,7 +285,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 13;
             const double eff = (double)fy->producedThisYear() / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(fy->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(fy->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(fy, employmentInfo);
             ebWid->addText(info);
@@ -303,7 +303,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 13;
             const double eff = (double)tm->producedThisYear() / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(tm->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(tm->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(tm, employmentInfo);
             ebWid->addText(info);
@@ -321,7 +321,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 12;
             const double eff = (double)ms->producedThisYear() / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(ms->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(ms->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(ms, employmentInfo);
             ebWid->addText(info);
@@ -339,7 +339,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 12;
             const double eff = (double)bm->producedThisYear() / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(bm->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(bm->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(bm, employmentInfo);
             ebWid->addText(info);
@@ -357,7 +357,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 12;
             const double eff = (double)rf->producedThisYear() / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(rf->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(rf->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(rf, employmentInfo);
             ebWid->addText(info);
@@ -375,7 +375,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 12;
             const double eff = (double)fd->producedThisYear() / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(fd->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(fd->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(fd, employmentInfo);
             ebWid->addText(info);
@@ -393,7 +393,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             constexpr int maxYearly = 12;
             const double eff = (double)mt->producedThisYear() / maxYearly;
             const int effPercent = static_cast<int>(eff * 100 + 0.5);
-            std::string effStr = "Rendement : " + std::to_string(effPercent) + "% (" + std::to_string(mt->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
+            std::string effStr = uiText("Rendement : ", "Efficiency: ") + std::to_string(effPercent) + "% (" + std::to_string(mt->producedThisYear()) + "/" + std::to_string(maxYearly) + ")";
             ebWid->addText(effStr);
             ebWid->addEmploymentWidget(mt, employmentInfo);
             ebWid->addText(info);
@@ -486,7 +486,7 @@ eInfoWidget* GameWidget::openInfoWidget(eBuilding* const b) {
             std::string seasonStr;
             if(inSeason) {
                 // xml (group, 14) = "The next X harvest is in" â€” reused here to label the season
-                seasonStr = "Récolte en cours (" + startName +
+                seasonStr = uiText("Récolte en cours (", "Harvest available now (") + startName +
                             "-" + endName + ")";
             } else {
                 // xml (group, 14) = "The next X harvest is in <start month>"

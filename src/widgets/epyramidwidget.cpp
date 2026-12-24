@@ -1,4 +1,5 @@
 #include "epyramidwidget.h"
+#include "language.h"
 
 #include "buildings/pyramids/epyramid.h"
 #include "eswitchbutton.h"
@@ -78,8 +79,8 @@ void ePyramidWidget::initialize(const ePSptr& e, const eAction& updater) {
         const bool l = e->fLevels[i];
         const auto b = new eSwitchButton(window());
         const auto iStr = std::to_string(i);
-        b->addValue("Niveau " + iStr + " noir");
-        b->addValue("Niveau " + iStr + " blanc");
+        b->addValue(uiText("Niveau ", "Level ") + iStr + uiText(" noir", " Black"));
+        b->addValue(uiText("Niveau ", "Level ") + iStr + uiText(" blanc", " White"));
         b->fitValidContent();
         b->setValue(l ? 0 : 1);
         cont->addWidget(b);

@@ -168,16 +168,16 @@ void eCitySettingsWidget::initialize(const stdsptr<WorldCity> &c,
     {
         if (id == eTeamId::neutralAggresive)
         {
-            return std::string("Neutre hostile");
+            return std::string(uiText("Neutre hostile", "Neutral unfriendly"));
         }
         else if (id == eTeamId::neutralFriendly)
         {
-            return std::string("Neutre amical");
+            return std::string(uiText("Neutre amical", "Neutral friendly"));
         }
         else
         {
             const int i = static_cast<int>(id);
-            return "Équipe " + std::to_string(i);
+            return uiText("Équipe ", "Team ") + std::to_string(i);
         }
     };
 
@@ -185,16 +185,16 @@ void eCitySettingsWidget::initialize(const stdsptr<WorldCity> &c,
     {
         if (id == ePlayerId::neutralAggresive)
         {
-            return std::string("Neutre hostile");
+            return std::string(uiText("Neutre hostile", "Neutral unfriendly"));
         }
         else if (id == ePlayerId::neutralFriendly)
         {
-            return std::string("Neutre amical");
+            return std::string(uiText("Neutre amical", "Neutral friendly"));
         }
         else
         {
             const int i = static_cast<int>(id);
-            return "Joueur " + std::to_string(i);
+            return uiText("Joueur ", "Player ") + std::to_string(i);
         }
     };
 
@@ -203,7 +203,7 @@ void eCitySettingsWidget::initialize(const stdsptr<WorldCity> &c,
         if (id == ePlayerId::neutralFriendly ||
             id == ePlayerId::neutralAggresive)
         {
-            return std::string("Aucune");
+            return std::string(uiText("Aucune", "None"));
         }
         else
         {
@@ -502,7 +502,7 @@ void eCitySettingsWidget::initialize(const stdsptr<WorldCity> &c,
     teamButton->align(Alignment::hcenter);
 
     capitalButton->setUnderline(false);
-    capitalButton->setText("Capitale " + playerCaptialIdToName(pid));
+    capitalButton->setText(uiText("Capitale ", "Capital ") + playerCaptialIdToName(pid));
     capitalButton->fitContent();
     capitalButton->setPressAction([this, c, capitalButton, playerCaptialIdToName]()
                                   {
@@ -516,7 +516,7 @@ void eCitySettingsWidget::initialize(const stdsptr<WorldCity> &c,
         const auto act = [c, capitalButton, playerCaptialIdToName](const int val) {
             const auto pid = static_cast<ePlayerId>(val - 1);
             c->setCapitalOf(pid);
-            capitalButton->setText("Capitale " + playerCaptialIdToName(pid));
+            capitalButton->setText(uiText("Capitale ", "Capital ") + playerCaptialIdToName(pid));
             capitalButton->fitContent();
         };
         d->initialize(8, playerNames, act);

@@ -52,6 +52,8 @@ public:
     using eMap = std::map<std::string, std::string>;
     static bool sLoadStrings(const std::string& path, eMap& map);
     bool loadStrings();
+    // The names and texts that come from the game, in the current language
+    void reloadTexts();
     bool writeStrings(const std::string& path) const;
 
     void loadNumbers();

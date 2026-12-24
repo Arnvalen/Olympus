@@ -1,4 +1,5 @@
 #include "eoptionsmenu.h"
+#include "language.h"
 
 #include "eframedwidget.h"
 #include "main-window.h"
@@ -105,8 +106,8 @@ public:
         setWidth(scalePx(60));
         setPressAction([this]() {
             mListening = true;
-            setText("Touche ?");
-            setTooltip("Appuyez sur une touche, ou SUPPR pour effacer");
+            setText(uiText("Touche ?", "Key?"));
+            setTooltip(uiText("Appuyez sur une touche, ou SUPPR pour effacer", "Press a key, or DELETE to clear"));
             fitContent();
             const int minW = scalePx(60);
             if(width() < minW) setWidth(minW);
@@ -135,7 +136,7 @@ private:
         if(name && name[0]) {
             setText(name);
         } else {
-            setText("Aucun");
+            setText(uiText("Aucun", "None"));
         }
         fitContent();
         const int minW = scalePx(60);
@@ -179,14 +180,15 @@ void clampButtonWidth(FramedButton* const button,
 // buttons), so the whole menu must be torn down and reopened, not just the
 // options dialog rebuilt in place.
 bool reopensMenu(const std::string& label) {
-    return label == "Taille de l'interface" ||
-           label == "Taille des barres";
+    return label == eOptionsMenu::sLanguageLabel ||
+           label == uiText("Taille de l'interface", "UI scale") ||
+           label == uiText("Taille des barres", "Bar scale");
 }
 
 bool rebuildsChoicePage(const std::string& label) {
     return label == "Format" ||
-           label == "Résolution" ||
-           label == "Affichage" ||
+           label == uiText("Résolution", "Resolution") ||
+           label == uiText("Affichage", "Display") ||
            reopensMenu(label);
 }
 }
@@ -221,7 +223,7 @@ void eOptionsMenu::initialize(const int initialPage) {
     cancel->move(cancel->x() - 2*p, cancel->y() - 2*p);
     cancel->setPressAction([this]() { close(); });
 
-    mMainTitle = new eLabel("Options générales", window());
+    mMainTitle = new eLabel(uiText("Options générales", "General options"), window());
     mMainTitle->setFontSizeXL();
     mMainTitle->fitContent();
     f->addWidget(mMainTitle);
@@ -283,35 +285,35 @@ void eOptionsMenu::showPage(const int id) {
     const auto& settings = window()->settings();
 
     // Update page values with current settings
-    if(page.fButtonLabel == "Général") {
+    if(page.fButtonLabel == uiText("Général", "General")) {
         if(!page.fSliders.empty()) page.fSliders[0].fValue = settings.fKeyScrollSpeed;
         if(page.fCheckboxes.size() >= 1) page.fCheckboxes[0].fValue = settings.fDisableEdgeScroll;
-    } else if(page.fButtonLabel == "Affichage") {
+    } else if(page.fButtonLabel == uiText("Affichage", "Display")) {
         for(auto& choice : page.fChoices) {
-            if(choice.fLabel == "Affichage") {
+            if(choice.fLabel == uiText("Affichage", "Display")) {
                 choice.fValue = static_cast<int>(settings.fDisplayMode);
-            } else if(choice.fLabel == "Taille de l'interface") {
+            } else if(choice.fLabel == uiText("Taille de l'interface", "UI scale")) {
                 choice.fValue = static_cast<int>(settings.fUiScale);
-            } else if(choice.fLabel == "Taille des barres") {
+            } else if(choice.fLabel == uiText("Taille des barres", "Bar scale")) {
                 choice.fValue = Settings::clampTopSidebarScale(
                     settings.fTopSidebarScale);
-            } else if(choice.fLabel == "Résolution") {
+            } else if(choice.fLabel == uiText("Résolution", "Resolution")) {
                 for(int i = 0; i < static_cast<int>(choice.fOptions.size()); i++) {
                     if(choice.fOptions[i] == settings.fRes.name()) {
                         choice.fValue = i;
                         break;
                     }
                 }
-            } else if(choice.fLabel == "Filtre") {
+            } else if(choice.fLabel == uiText("Filtre", "Filter")) {
                 choice.fValue = static_cast<int>(settings.fInterpolation);
-            } else if(choice.fLabel == "Agrandissement") {
+            } else if(choice.fLabel == uiText("Agrandissement", "Upscaling")) {
                 choice.fValue = static_cast<int>(settings.fUpscale);
-            } else if(choice.fLabel == "Facteur d'agrandissement") {
+            } else if(choice.fLabel == uiText("Facteur d'agrandissement", "Upscaling factor")) {
                 choice.fValue = settings.fUpscaleFactor >= 4 ? 2 :
                     (settings.fUpscaleFactor >= 3 ? 1 : 0);
             }
         }
-    } else if(page.fButtonLabel == "Raccourcis") {
+    } else if(page.fButtonLabel == uiText("Raccourcis", "Hotkeys")) {
         page.fHotkeys[0].fValue = settings.fHotkeyGameMenu;
         page.fHotkeys[1].fValue = settings.fHotkeyPause;
         page.fHotkeys[3].fValue = settings.fHotkeySpeedUp;
@@ -348,7 +350,7 @@ void eOptionsMenu::showPage(const int id) {
         page.fHotkeys[39].fValue = settings.fHotkeyMenuTab9;
         page.fHotkeys[40].fValue = settings.fHotkeyMenuTab10;
         page.fHotkeys[41].fValue = settings.fHotkeyMenuTab11;
-    } else if(page.fButtonLabel == "Jeu") {
+    } else if(page.fButtonLabel == uiText("Jeu", "Game")) {
         if(page.fCheckboxes.size() >= 1) page.fCheckboxes[0].fValue = settings.fWarehouseDefaultAcceptNone;
         if(page.fCheckboxes.size() >= 2) page.fCheckboxes[1].fValue = settings.fDoubleCartCapacity;
         if(page.fCheckboxes.size() >= 3) page.fCheckboxes[2].fValue = settings.fAgorasTakeFromTradingPosts;
@@ -357,7 +359,7 @@ void eOptionsMenu::showPage(const int id) {
         if(page.fCheckboxes.size() >= 6) page.fCheckboxes[5].fValue = settings.fPopupForRequests;
         if(page.fCheckboxes.size() >= 7) page.fCheckboxes[6].fValue = settings.fPopupForTributes;
         if(page.fCheckboxes.size() >= 8) page.fCheckboxes[7].fValue = settings.fPopupForTroops;
-    } else if(page.fButtonLabel == "Son") {
+    } else if(page.fButtonLabel == uiText("Son", "Sound")) {
         if(page.fSliders.size() >= 1) page.fSliders[0].fValue = settings.fGeneralVolume;
         if(page.fSliders.size() >= 2) page.fSliders[1].fValue = settings.fMusicVolume;
         if(page.fSliders.size() >= 3) page.fSliders[2].fValue = settings.fVoiceVolume;

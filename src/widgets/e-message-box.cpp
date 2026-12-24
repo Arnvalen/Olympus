@@ -232,9 +232,9 @@ void eMessageBox::initialize(GameBoard& board,
             mActionTaken = true;
             close();
         });
-        const auto bribeAmount = std::to_string(ed.fBribe) + " drachmes";
-        bribeB->setTooltip(canBribe ? "Pot-de-vin exigé : " + bribeAmount :
-                           "Il faut " + bribeAmount + " pour le pot-de-vin");
+        const auto bribeAmount = std::to_string(ed.fBribe) + uiText(" drachmes", " drachmas");
+        bribeB->setTooltip(canBribe ? uiText("Pot-de-vin exigé : ", "Bribe demanded: ") + bribeAmount :
+                           uiText("Il faut ", "Need ") + bribeAmount + uiText(" pour le pot-de-vin", " to bribe"));
 
         const auto fightToDefend = new FramedButton(window());
         fightToDefend->setFontSizeS();

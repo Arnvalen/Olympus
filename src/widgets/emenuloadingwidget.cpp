@@ -13,7 +13,7 @@ eMenuLoadingWidget::eMenuLoadingWidget(MainWindow* const window) :
     const auto& sett = window->settings();
         const bool r = GameTextures::loadNextMenu(sett, text);
         if(r) {
-            text = "Chargement de la musique...";
+            text = uiText("Chargement de la musique...", "Loading music...");
             eMusic::loadMenu();
             eSounds::loadButtonSound();
             Language::load();

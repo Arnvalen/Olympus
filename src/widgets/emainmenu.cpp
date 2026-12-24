@@ -16,7 +16,8 @@ void eMainMenu::initialize(const eAction& continueGameA,
                             const eAction& editGameA,
                             const eAction& optionsA,
                             const eAction& quitA,
-                            const eAction& leaderA) {
+                            const eAction& leaderA,
+                            const eAction& languageA) {
     eMainMenuBase::initialize();
 
     const auto w = window();
@@ -24,7 +25,7 @@ void eMainMenu::initialize(const eAction& continueGameA,
     mButtons = new eWidget(w);
     addWidget(mButtons);
 
-    const auto continueGame = addPlainButton("Continuer", continueGameA,
+    const auto continueGame = addPlainButton(uiText("Continuer", "Continue Adventure"), continueGameA,
                                              mButtons, w);
     continueGame->setEnabled(continueGameEnabled);
     addFramedButton(Language::zeusText(1, 1), newGameA, mButtons, w);
@@ -42,6 +43,15 @@ void eMainMenu::initialize(const eAction& continueGameA,
     mLeader->setText(w->leader());
     mLeader->fitContent();
     addWidget(mLeader);
+
+    mLanguage = new FramedButton(w);
+    mLanguage->setRenderBg(true);
+    mLanguage->setUnderline(false);
+    mLanguage->setPressAction(languageA);
+    mLanguage->setText(uiText("Langue : Français", "Language: English"));
+    mLanguage->setTooltip(uiText("Switch to English", "Passer en français"));
+    mLanguage->fitContent();
+    addWidget(mLanguage);
 
     layoutControls();
 }
@@ -76,12 +86,18 @@ void eMainMenu::layoutControls() {
     const int ww = width();
     const int wh = height();
     int imgX = 0;
+    int imgW = ww;
     if(tw > 0 && th > 0) {
         const float scale = std::min((float)ww/tw, (float)wh/th);
         const int dw = (int)(tw * scale);
         const int dh = (int)(th * scale);
         imgX = (ww - dw) / 2;
+        imgW = dw;
     }
     mLeader->setX(imgX + 2*p);
     mLeader->setY(2*p);
+    if(!mLanguage) return;
+    mLanguage->fitContent();
+    mLanguage->setX(imgX + imgW - mLanguage->width() - 2*p);
+    mLanguage->setY(2*p);
 }

@@ -1,4 +1,5 @@
 #include "difficulty.h"
+#include "language.h"
 
 #include <algorithm>
 
@@ -10,15 +11,15 @@ std::string DifficultyHelpers::name(const Difficulty diff)
     switch (diff)
     {
     case Difficulty::beginner:
-        return "débutant";
+        return uiText("débutant", "beginner");
     case Difficulty::mortal:
-        return "mortal";
+        return uiText("mortel", "mortal");
     case Difficulty::hero:
-        return "héros";
+        return uiText("héros", "hero");
     case Difficulty::titan:
         return "titan";
     case Difficulty::olympian:
-        return "olympien";
+        return uiText("olympien", "olympian");
     }
 }
 

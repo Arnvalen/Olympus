@@ -323,12 +323,12 @@ eBuildButton *GameMenu::createTradeBuildButton(
             const auto defaultScale = resolution().uiScale();
             auto scale = defaultScale;
             // Buys label
-            const auto buysLabel = new eLabel("Achète :", window());
+            const auto buysLabel = new eLabel(uiText("Achète :", "Buys:"), window());
             buysLabel->setFontSizeS();
             buysLabel->setNoPadding();
             buysLabel->fitContent();
             // Sells label
-            const auto sellsLabel = new eLabel("Vend :", window());
+            const auto sellsLabel = new eLabel(uiText("Vend :", "Sells:"), window());
             sellsLabel->setFontSizeS();
             sellsLabel->setNoPadding();
             sellsLabel->fitContent();
@@ -720,7 +720,7 @@ void GameMenu::initialize(GameBoard *const b,
     mNameLabel = new eFramedLabel(window());
     mNameLabel->setType(eFrameType::inner);
     mNameLabel->setFontSizeXS();
-    mNameLabel->setText("Zones de loisirs");
+    mNameLabel->setText(uiText("Zones de loisirs", "Recreational Areas"));
     mNameLabel->setPaddingS();
     mNameLabel->fitContent();
     mNameLabel->setText("");

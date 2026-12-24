@@ -1,4 +1,5 @@
 #include "eloadingwidget.h"
+#include "language.h"
 
 #include "main-window.h"
 #include "textures/game-textures.h"
@@ -24,12 +25,12 @@ void eLoadingWidget::initialize() {
     }
 
     if(mUseTextures) {
-        const auto label = new eFramedLabel("Patientez...", window());
+        const auto label = new eFramedLabel(uiText("Patientez...", "Waiting..."), window());
         mLabelW = label;
         mLabel = label;
         mLabel->setLightFontColor();
     } else {
-        const auto label = new eLabel("Patientez...", window());
+        const auto label = new eLabel(uiText("Patientez...", "Waiting..."), window());
         mLabelW = label;
         mLabel = label;
     }

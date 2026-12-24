@@ -1,4 +1,5 @@
 #include "eloadgame.h"
+#include "language.h"
 
 #include "eframedwidget.h"
 #include "main-window.h"
@@ -71,7 +72,7 @@ void eLoadGame::intialize(const std::string& title,
     deleteB->setUnderline(false);
     deleteB->setFontSizeXS();
     deleteB->setLightFontColor();
-    deleteB->setText("Supprimer");
+    deleteB->setText(uiText("Supprimer", "Delete"));
     deleteB->setTextAlignment(Alignment::center);
     deleteB->fitContent();
     deleteB->setWidth(8*p);
@@ -89,8 +90,8 @@ void eLoadGame::intialize(const std::string& title,
             mLineEdit->setText("");
             rebuildFileList();
         };
-        std::string msg = "Supprimer « " + name + " » ?";
-        q->initialize("Confirmer", msg, acceptA, nullptr);
+        std::string msg = uiText("Supprimer « ", "Delete '") + name + uiText(" » ?", "'?");
+        q->initialize(uiText("Confirmer", "Confirm Delete"), msg, acceptA, nullptr);
         window()->execDialog(q);
         q->align(Alignment::center);
     });

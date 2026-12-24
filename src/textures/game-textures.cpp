@@ -1,4 +1,5 @@
 #include "game-textures.h"
+#include "language.h"
 
 #include <functional>
 #include <filesystem>
@@ -2338,17 +2339,17 @@ bool GameTextures::initialize(SDL_Renderer* const r) {
 
     gGameLoaders.emplace_back([](std::string& text) {
         sTerrainTextures[0].load();
-        text = "Chargement du terrain...";
+        text = uiText("Chargement du terrain...", "Loading terrain textures...");
     }, 0);
 
     gGameLoaders.emplace_back([](std::string& text) {
         sBuildingTextures[0].load();
-        text = "Chargement des bâtiments...";
+        text = uiText("Chargement des bâtiments...", "Loading building textures...");
     }, 0);
 
     gMenuLoaders.emplace_back([](std::string& text) {
         sInterfaceTextures[0].load();
-        text = "Chargement de l'interface...";
+        text = uiText("Chargement de l'interface...", "Loading interface textures...");
     }, 0);
 
     sInitialized = true;

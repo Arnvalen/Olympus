@@ -28,7 +28,7 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
     mSpacing = 2*mult;
 
     const auto w0 = new eActionListWidget(window());
-    w0->addAction("Appliquer", [this]() {
+    w0->addAction(uiText("Appliquer", "Apply"), [this]() {
         mBrushType = eBrushType::apply;
     }, [this]() {
         return mBrushType == eBrushType::apply;
@@ -57,29 +57,29 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
     const auto w1 = new eWidget(window());
 
     const auto w2 = new eActionListWidget(window());
-    w2->addAction("Forêt", [this]() {
+    w2->addAction(uiText("Forêt", "Forest"), [this]() {
         mMode = eTerrainEditMode::forest;
     });
-    w2->addAction("Forêt coupée", [this]() {
+    w2->addAction(uiText("Forêt coupée", "Chopped Forest"), [this]() {
         mMode = eTerrainEditMode::choppedForest;
     });
-    w2->addAction("Forêt tropicale", [this]() {
+    w2->addAction(uiText("Forêt tropicale", "Rainforest"), [this]() {
         mMode = eTerrainEditMode::rainforest;
     });
-    w2->addAction("Forêt normale", [this]() {
+    w2->addAction(uiText("Forêt normale", "Normal Forest"), [this]() {
         mMode = eTerrainEditMode::normalForest;
     });
     w2->stackVertically(mSpacing);
     w2->fitContent();
 
     const auto w3 = new eActionListWidget(window());
-    w3->addAction("Eau", [this]() {
+    w3->addAction(uiText("Eau", "Water"), [this]() {
         mMode = eTerrainEditMode::water;
     });
-    w3->addAction("Plage", [this]() {
+    w3->addAction(uiText("Plage", "Beach"), [this]() {
         mMode = eTerrainEditMode::beach;
     });
-    w3->addAction("Marais", [this]() {
+    w3->addAction(uiText("Marais", "Marsh"), [this]() {
         mMode = eTerrainEditMode::marsh;
     });
     w3->stackVertically(mSpacing);
@@ -87,51 +87,51 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
 
     const auto w4 = new eWidget(window());
     const auto w5 = new eActionListWidget(window());
-    w5->addAction("Poissons", [this]() {
+    w5->addAction(uiText("Poissons", "Fish"), [this]() {
         mMode = eTerrainEditMode::fish;
     });
-    w5->addAction("Oursins", [this]() {
+    w5->addAction(uiText("Oursins", "Urchin"), [this]() {
         mMode = eTerrainEditMode::urchin;
     });
     w5->stackVertically(mSpacing);
     w5->fitContent();
 
     const auto w6 = new eActionListWidget(window());
-    w6->addAction("Rocher plat", [this]() {
+    w6->addAction(uiText("Rocher plat", "Flat Rock"), [this]() {
         mMode = eTerrainEditMode::flatStones;
     });
-    w6->addAction("Haut rocher", [this]() {
+    w6->addAction(uiText("Haut rocher", "Tall Rock"), [this]() {
         mMode = eTerrainEditMode::tallStones;
     });
-    w6->addAction("Marbre", [this]() {
+    w6->addAction(uiText("Marbre", "Marble"), [this]() {
         mMode = eTerrainEditMode::marble;
     });
-    w6->addAction("Marbre noir", [this]() {
+    w6->addAction(uiText("Marbre noir", "Black Marble"), [this]() {
         mMode = eTerrainEditMode::blackMarble;
     });
-    w6->addAction("Minerai de cuivre", [this]() {
+    w6->addAction(uiText("Minerai de cuivre", "Copper Ore"), [this]() {
         mMode = eTerrainEditMode::bronze;
     });
-    w6->addAction("Minerai d'argent", [this]() {
+    w6->addAction(uiText("Minerai d'argent", "Silver Ore"), [this]() {
         mMode = eTerrainEditMode::silver;
     });
-    w6->addAction("Orichalque", [this]() {
+    w6->addAction(uiText("Orichalque", "Orichalc"), [this]() {
         mMode = eTerrainEditMode::orichalc;
     });
     w6->stackVertically(mSpacing);
     w6->fitContent();
 
     const auto w7 = new eActionListWidget(window());
-    w7->addAction("Broussailles", [this]() {
+    w7->addAction(uiText("Broussailles", "Scrub"), [this]() {
         mMode = eTerrainEditMode::scrub;
     });
-    w7->addAction("Zone de broussailles", [this]() {
+    w7->addAction(uiText("Zone de broussailles", "Scrub area"), [this]() {
         mMode = eTerrainEditMode::scrubArea;
     });
-    w7->addAction("Ôter broussailles", [this]() {
+    w7->addAction(uiText("Ôter broussailles", "Remove scrub"), [this]() {
         mMode = eTerrainEditMode::removeScrub;
     });
-    w7->addAction("Adoucir broussailles", [this]() {
+    w7->addAction(uiText("Adoucir broussailles", "Soften Scrub"), [this]() {
         mMode = eTerrainEditMode::softenScrub;
     });
     w7->stackVertically(mSpacing);
@@ -150,10 +150,10 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
     w8->addAction(Language::zeusText(48, 15), [this]() {
         mMode = eTerrainEditMode::lowerHigh;
     });
-    w8->addAction("Niveler", [this]() {
+    w8->addAction(uiText("Niveler", "Level Out"), [this]() {
         mMode = eTerrainEditMode::levelOut;
     });
-    w8->addAction("Relief à zéro", [this]() {
+    w8->addAction(uiText("Relief à zéro", "Reset Elevation"), [this]() {
         mMode = eTerrainEditMode::resetElev;
     });
     w8->addAction(Language::zeusText(48, 18), [this]() {
@@ -284,11 +284,11 @@ void eTerrainEditMenu::initialize(GameWidget* const gw,
         return b != nullptr;
     });
     {
-        mW12->addAction("Tout attribuer", [this, board]() {
+        mW12->addAction(uiText("Tout attribuer", "Assign All"), [this, board]() {
             const auto cid = static_cast<eCityId>(mModeId);
             board->assignAllTerritory(cid);
         });
-        mW12->addAction("Territoire neutre", [this]() {
+        mW12->addAction(uiText("Territoire neutre", "Neutral Territory"), [this]() {
             mMode = eTerrainEditMode::cityTerritory;
             mModeId = static_cast<int>(eCityId::neutralFriendly);
         });
@@ -444,7 +444,7 @@ void eTerrainEditMenu::updateCitiesOnBoard(GameBoard& board) {
     const auto cids = board.citiesOnBoard();
     for(const auto cid : cids) {
         const auto name = board.cityName(cid);
-        const auto w = mW12->addAction("Territoire : " + name, [this, cid]() {
+        const auto w = mW12->addAction(uiText("Territoire : ", "Territory: ") + name, [this, cid]() {
             mMode = eTerrainEditMode::cityTerritory;
             mModeId = static_cast<int>(cid);
         });

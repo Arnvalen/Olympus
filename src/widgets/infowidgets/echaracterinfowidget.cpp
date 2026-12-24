@@ -2024,13 +2024,13 @@ eCharMessage gCharMessage(eCharacter *const c)
         if (const auto sa = dynamic_cast<eSettlerAction *>(c->action()))
         {
             const int n = sa->nPeople();
-            result.fText += "\n\nTaille du groupe : " + std::to_string(n);
+            result.fText += uiText("\n\nTaille du groupe : ", "\n\nGroup size: ") + std::to_string(n);
         }
     }
 
     {
         const int hp = static_cast<int>(c->hp());
-        result.fText += "\n\nPoints de vie : " + std::to_string(hp);
+        result.fText += uiText("\n\nPoints de vie : ", "\n\nHP: ") + std::to_string(hp);
     }
 
     return result;

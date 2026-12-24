@@ -179,8 +179,8 @@ public:
                     if(changed) changed();
                 };
                 const std::string typeName = eResourceTypeHelpers::typeName(type);
-                std::string msg = "Supprimer tout : " + typeName + " ?";
-                q->initialize("Confirmer", msg, acceptA, nullptr);
+                std::string msg = uiText("Supprimer tout : ", "Delete all: ") + typeName + uiText(" ?", "?");
+                q->initialize(uiText("Confirmer", "Confirm Delete"), msg, acceptA, nullptr);
                 window()->execDialog(q);
                 q->align(Alignment::center); });
             deleteW->addWidget(del);
@@ -250,7 +250,7 @@ public:
             const auto be = new FramedButton(window());
             be->setUnderline(false);
             be->setFontSizeS();
-            be->setText("Rétablir");
+            be->setText(uiText("Rétablir", "Reset"));
             be->setWidth(spinsWidth);
             be->setHeight(h);
             be->setPressAction([changed, spinBoxes]()
@@ -269,7 +269,7 @@ public:
             const auto emptyBtn = new FramedButton(window());
             emptyBtn->setUnderline(false);
             emptyBtn->setFontSizeS();
-            emptyBtn->setText("Vider");
+            emptyBtn->setText(uiText("Vider", "Empty"));
             emptyBtn->resize(w, h);
             emptyBtn->setPressAction([changed, buttons]()
                                      {

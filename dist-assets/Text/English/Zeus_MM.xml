@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Titles and descriptions of the original adventures, translated from the French game. -->
+<messages>
+    <message id="166">
+        <title x="0" y="0">The Birth of Atlantis</title>
+        <content>Your father, the great Atlas, wants to make Atlantis a nation of unprecedented power, and he has turned to you to help him reach that goal. This relatively easy adventure has seven episodes in the parent city and two in the colonies.</content>
+    </message>
+    <message id="167">
+        <title x="0" y="0">The Capital</title>
+    </message>
+    <message id="169">
+        <title x="0" y="0">Vile Creatures</title>
+    </message>
+    <message id="171">
+        <title x="0" y="0">Big Game Hunting</title>
+    </message>
+    <message id="173">
+        <title x="0" y="0">The Ethics of War</title>
+    </message>
+    <message id="175">
+        <title x="0" y="0">The Harmonia Ethike</title>
+    </message>
+    <message id="177">
+        <title x="0" y="0">The Citadel of Poseidon</title>
+    </message>
+    <message id="179">
+        <title x="0" y="0">The God Atlas</title>
+    </message>
+    <message id="181">
+        <title x="0" y="0">The Sea People</title>
+    </message>
+    <message id="183">
+        <title x="0" y="0">The Hungry Sphinx</title>
+    </message>
+    <message id="186">
+        <title x="0" y="0">The Conquest of the West</title>
+        <content>Now that Atlantis is safe, the thirst for the unknown draws the Atlanteans westward. This hard adventure has four episodes in the parent city and three in the colonies.</content>
+    </message>
+    <message id="187">
+        <title x="0" y="0">Westward Ho!</title>
+    </message>
+    <message id="189">
+        <title x="0" y="0">Help from the Heavens</title>
+    </message>
+    <message id="191">
+        <title x="0" y="0">The Great Exhibition</title>
+    </message>
+    <message id="193">
+        <title x="0" y="0">The War of the Two Kingdoms</title>
+    </message>
+    <message id="195">
+        <title x="0" y="0">Water and Urchins</title>
+    </message>
+    <message id="197">
+        <title x="0" y="0">The Land of Blood</title>
+    </message>
+    <message id="199">
+        <title x="0" y="0">The Splendor of Pyramids</title>
+    </message>
+    <message id="201">
+        <title x="0" y="0">In the Name of Science</title>
+    </message>
+    <message id="204">
+        <title x="0" y="0">Life in the Mediterranean</title>
+        <content>The Mediterranean Sea is the final frontier. Which peoples live along its shores, and which of its resources could enrich the lives of the Atlanteans? This adventure of medium difficulty has four episodes in the parent city and two in the colonies.</content>
+    </message>
+    <message id="205">
+        <title x="0" y="0">Entering the Mediterranean</title>
+    </message>
+    <message id="207">
+        <title x="0" y="0">Exploring the Mediterranean</title>
+    </message>
+    <message id="209">
+        <title x="0" y="0">War Against the Phoenicians</title>
+    </message>
+    <message id="211">
+        <title x="0" y="0">The Plague</title>
+    </message>
+    <message id="213">
+        <title x="0" y="0">The Way Forward</title>
+    </message>
+    <message id="215">
+        <title x="0" y="0">Next Door to the Hellenes</title>
+    </message>
+    <message id="230">
+        <title x="0" y="0">The Rebirth of Atlantis</title>
+        <content>Times are hard in Atlantis. Supplies are difficult to come by and the people barely survive. This adventure is hard. It has six episodes in the parent city and two in the colonies.</content>
+    </message>
+    <message id="231">
+        <title x="0" y="0">Rebuilding</title>
+    </message>
+    <message id="233">
+        <title x="0" y="0">The Great Mediterranean Sphere of Prosperity</title>
+    </message>
+    <message id="235">
+        <title x="0" y="0">Night Falls on Atlantis</title>
+    </message>
+    <message id="237">
+        <title x="0" y="0">Ares the Benevolent</title>
+    </message>
+    <message id="239">
+        <title x="0" y="0">The Defense of Atlantis</title>
+    </message>
+    <message id="241">
+        <title x="0" y="0">The End of the Threat</title>
+    </message>
+    <message id="243">
+        <title x="0" y="0">When It Was Least Expected...</title>
+    </message>
+    <message id="245">
+        <title x="0" y="0">Hope Among the Ruins</title>
+    </message>
+    <message id="248">
+        <title x="0" y="0">Proetus and Bellerophon</title>
+        <content>A good leader keeps the promises made to allies and friends. Unfortunately, this can sometimes have unpleasant consequences. This adventure is easy. It has six episodes in the parent city and one in the colonies.</content>
+    </message>
+    <message id="249">
+        <title x="0" y="0">Feuding Brothers</title>
+    </message>
+    <message id="251">
+        <title x="0" y="0">In Memory of Abas</title>
+    </message>
+    <message id="253">
+        <title x="0" y="0">A Problem of Propriety</title>
+    </message>
+    <message id="255">
+        <title x="0" y="0">If You Can't Beat Him, Join Him</title>
+    </message>
+    <message id="257">
+        <title x="0" y="0">Vengeance</title>
+    </message>
+    <message id="259">
+        <title x="0" y="0">A Reversal of Fortune</title>
+    </message>
+    <message id="261">
+        <title x="0" y="0">The Favor</title>
+    </message>
+    <message id="264">
+        <title x="0" y="0">Two Worlds at War</title>
+        <content>In a world torn by oppression, a leader must take matters in hand and break the yoke of servitude. This very hard adventure has six episodes in the parent city and two in the colonies.</content>
+    </message>
+    <message id="265">
+        <title x="0" y="0">Rebel Military Base</title>
+    </message>
+    <message id="267">
+        <title x="0" y="0">The Battle of Knossos</title>
+    </message>
+    <message id="269">
+        <title x="0" y="0">The Wrath of Poseidon and His Sons</title>
+    </message>
+    <message id="271">
+        <title x="0" y="0">Clymene's Plan</title>
+    </message>
+    <message id="273">
+        <title x="0" y="0">Attrition and Survival</title>
+    </message>
+    <message id="275">
+        <title x="0" y="0">The Punishment of Zeus: the Fall of Atlantis</title>
+    </message>
+    <message id="277">
+        <title x="0" y="0">Forays into Egypt</title>
+    </message>
+    <message id="279">
+        <title x="0" y="0">The Secret Base</title>
+    </message>
+    <message id="290">
+        <title x="0" y="0">The Labors Begin</title>
+    </message>
+    <message id="291">
+        <title x="0" y="0">Gods of the World</title>
+    </message>
+    <message id="292">
+        <title x="0" y="0">War Against the Centaurs</title>
+    </message>
+    <message id="293">
+        <title x="0" y="0">The Tide Turns</title>
+    </message>
+    <message id="300">
+        <title x="0" y="0">The World of the Amazons</title>
+    </message>
+    <message id="301">
+        <title x="0" y="0">The Hydra</title>
+    </message>
+    <message id="302">
+        <title x="0" y="0">The Fallen God</title>
+    </message>
+    <message id="318">
+        <title x="0" y="0">Saving a Hero</title>
+    </message>
+    <message id="319">
+        <title x="0" y="0">The Return of Theseus</title>
+    </message>
+    <message id="320">
+        <title x="0" y="0">A New Hero Arrives</title>
+    </message>
+    <message id="321">
+        <title x="0" y="0">Prosperous Iolcus</title>
+    </message>
+    <message id="328">
+        <title x="0" y="0">Zancle</title>
+    </message>
+    <message id="329">
+        <title x="0" y="0">The Way of Arms</title>
+    </message>
+    <message id="346">
+        <title x="0" y="0">A New Era</title>
+    </message>
+    <message id="347">
+        <title x="0" y="0">The City Grows</title>
+    </message>
+    <message id="348">
+        <title x="0" y="0">The Hero Perseus</title>
+    </message>
+    <message id="349">
+        <title x="0" y="0">The Gorgon</title>
+    </message>
+    <message id="356">
+        <title x="0" y="0">The Revenge of Artemis</title>
+    </message>
+    <message id="357">
+        <title x="0" y="0">The Eastern Frontier</title>
+    </message>
+    <message id="374">
+        <title x="0" y="0">The Oath</title>
+    </message>
+    <message id="375">
+        <title x="0" y="0">The Beauty Contest</title>
+    </message>
+    <message id="376">
+        <title x="0" y="0">The Hero Odysseus</title>
+    </message>
+    <message id="377">
+        <title x="0" y="0">An Ingenious Plan</title>
+    </message>
+    <message id="384">
+        <title x="0" y="0">Achilles the Warrior</title>
+    </message>
+    <message id="385">
+        <title x="0" y="0">Great Zeus</title>
+    </message>
+    <message id="402">
+        <title x="0" y="0">Unexpected Beginnings</title>
+    </message>
+    <message id="403">
+        <title x="0" y="0">Breaking Ties</title>
+    </message>
+    <message id="404">
+        <title x="0" y="0">Revolt in Ionia</title>
+    </message>
+    <message id="405">
+        <title x="0" y="0">Vengeance</title>
+    </message>
+    <message id="406">
+        <title x="0" y="0">The Hero's Bride</title>
+    </message>
+    <message id="407">
+        <title x="0" y="0">The Hero's Madness</title>
+    </message>
+    <message id="412">
+        <title x="0" y="0">Silver Mines</title>
+    </message>
+    <message id="413">
+        <title x="0" y="0">Land of Plenty</title>
+    </message>
+    <message id="430">
+        <title x="0" y="0">The Founding of Thebes</title>
+    </message>
+    <message id="431">
+        <title x="0" y="0">The Serpent</title>
+    </message>
+    <message id="432">
+        <title x="0" y="0">The City of Ares</title>
+    </message>
+    <message id="433">
+        <title x="0" y="0">The Wedding Gift</title>
+    </message>
+    <message id="434">
+        <title x="0" y="0">The Wine Crisis</title>
+    </message>
+    <message id="435">
+        <title x="0" y="0">The Rampage of the Maenads</title>
+    </message>
+    <message id="436">
+        <title x="0" y="0">The Pretender to the Throne</title>
+    </message>
+    <message id="440">
+        <title x="0" y="0">The Cretan Princess</title>
+    </message>
+    <message id="458">
+        <title x="0" y="0">The Rebirth of a Kingdom</title>
+    </message>
+    <message id="459">
+        <title x="0" y="0">Sparta on the Road to Glory</title>
+    </message>
+    <message id="460">
+        <title x="0" y="0">War with Persia</title>
+    </message>
+    <message id="461">
+        <title x="0" y="0">On the Attack</title>
+    </message>
+    <message id="468">
+        <title x="0" y="0">The First Clashes</title>
+    </message>
+    <message id="469">
+        <title x="0" y="0">The First Clashes</title>
+    </message>
+    <message id="493">
+        <title x="0" y="0">The Labors of Hercules</title>
+        <content>Together, Hercules and you will set out on a journey that leads to immortality. While he performs his legendary labors, you will build a kingdom beyond compare, whose story will be told from generation to generation. This exciting adventure has seven episodes.</content>
+    </message>
+    <message id="494">
+        <title x="0" y="0">The Voyages of Jason</title>
+        <content>Thwart the curse of Zeus and become one of the most revered leaders in all of Greece! This exciting adventure has five episodes.</content>
+    </message>
+    <message id="495">
+        <title x="0" y="0">Perseus and Medusa</title>
+        <content>The people of Greece are scattered across the land. It is up to you to reunite them, like a shepherd gathering a flock, and to lead them to prosperity. This relatively easy adventure has six episodes.</content>
+    </message>
+    <message id="496">
+        <title x="0" y="0">The Trojan War</title>
+        <content>Lead the Greek troops to Troy and free the most beautiful woman in the world! This very hard adventure has six episodes.</content>
+    </message>
+    <message id="497">
+        <title x="0" y="0">Athens Through the Ages</title>
+        <content>Lead Athens from its birth to its height, and through troubled times! This exciting adventure is very long. It has eight episodes.</content>
+    </message>
+    <message id="498">
+        <title x="0" y="0">Zeus and Europa</title>
+        <content>Gods, mortals and monsters will try to keep you from leading Thebes to glory. This relatively easy adventure has eight episodes.</content>
+    </message>
+    <message id="499">
+        <title x="0" y="0">The Peloponnesian War</title>
+        <content>Make Sparta a military power and set its army against all attackers, Greek or barbarian! This exciting adventure has five episodes.</content>
+    </message>
+    <message id="501">
+        <title x="0" y="0">The Great Supplier</title>
+    </message>
+    <message id="502">
+        <title x="0" y="0">Growing Prosperity</title>
+    </message>
+    <message id="503">
+        <title x="0" y="0">A City of Gold</title>
+    </message>
+    <message id="504">
+        <title x="0" y="0">The Glittering City</title>
+    </message>
+    <message id="505">
+        <title x="0" y="0">The Bread Basket</title>
+    </message>
+    <message id="510">
+        <title x="0" y="0">Open Play - Economic</title>
+        <content>Thanks to you, Larissa and its two colonies will become the richest kingdom in the world! As this is open play, you can spend as much time as you like in each city.</content>
+    </message>
+    <message id="511">
+        <title x="0" y="0">The Upstarts</title>
+    </message>
+    <message id="512">
+        <title x="0" y="0">Glory</title>
+    </message>
+    <message id="513">
+        <title x="0" y="0">The Great Forest</title>
+    </message>
+    <message id="516">
+        <title x="0" y="0">Open Play - Military</title>
+        <content>In this open play adventure, you will turn a fledgling city into a military power and found a colony along the way. You can spend as much time as you like in each city.</content>
+    </message>
+    <message id="517">
+        <title x="0" y="0">Utopia</title>
+    </message>
+    <message id="518">
+        <title x="0" y="0">Open Play - Sandbox</title>
+        <content>This land has everything to please you. There are no goals to reach. You can do whatever you like!</content>
+    </message>
+</messages>

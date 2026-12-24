@@ -16,7 +16,8 @@ public:
                     const eAction& editGameA,
                     const eAction& optionsA,
                     const eAction& quitA,
-                    const eAction& leaderA);
+                    const eAction& leaderA,
+                    const eAction& languageA);
 protected:
     void paintEvent(ePainter& p) override;
     void windowSizeChanged(int w, int h) override;
@@ -25,6 +26,7 @@ private:
 
     eWidget* mButtons = nullptr;
     FramedButton* mLeader = nullptr;
+    FramedButton* mLanguage = nullptr;
 };
 
 #endif // EMAINMENU_H

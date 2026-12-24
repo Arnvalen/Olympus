@@ -557,6 +557,7 @@ bool ZeusFile::loadBoard(GameBoard& board, eCampaign& campaign,
             }
             const auto c = std::make_shared<WorldCity>(
                                cityType, cid, name, cityXF, cityYF);
+            if(cityNameId != 0xFF) c->setNameId(cityNameId);
             const bool visible = visibleId != 4;
             const auto namePlace = pakIdToNamePlace(namePlaceId);
             c->setNamePlace(namePlace);
@@ -573,6 +574,7 @@ bool ZeusFile::loadBoard(GameBoard& board, eCampaign& campaign,
 
             c->setState(stateId ? eCityState::active : eCityState::inactive);
             c->setLeader(leaderName);
+            c->reloadNames();
             if(cityType == eCityType::foreignCity) {
                 const auto nat = pakIdToNationality(natId);
                 const auto rel = pakIdToRelationship(relId);

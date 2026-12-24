@@ -68,6 +68,9 @@ public:
         std::vector<eChoiceItem> fChoices;
     };
 
+    // Readable whatever the current language is
+    static constexpr const char* sLanguageLabel = "Langue / Language";
+
     using eBuildPages = std::function<std::vector<ePage>()>;
 
     eOptionsMenu(const std::vector<ePage>& pages,

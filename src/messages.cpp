@@ -394,7 +394,8 @@ bool Messages::loadImpl() {
     if(mLoaded) return false;
     mLoaded = true;
 
-    const std::string path = GameDir::path("Model/Zeus eventmsg.txt");
+    fMessages.clear();
+    const std::string path = Language::eventMessagesPath();
     LoadTextHelper::load(path, fMessages);
 
     fPop100.fFull.fTitle = loadMessage("PHRASE_population_100_title");
@@ -1136,6 +1137,11 @@ bool Messages::loadImpl() {
 
 bool Messages::load() {
     return instance.loadImpl();
+}
+
+void Messages::reload() {
+    instance.mLoaded = false;
+    instance.loadImpl();
 }
 
 bool Messages::loaded() {

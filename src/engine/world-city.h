@@ -237,6 +237,8 @@ public:
     static std::vector<std::string> sLeaders();
     void setLeader(const std::string& name);
     const std::string& leader() const { return mLeader; }
+    void setNameId(const int id); // a name of the game's own list
+    void reloadNames(); // in the current language
 
     std::string anArmy() const;
 

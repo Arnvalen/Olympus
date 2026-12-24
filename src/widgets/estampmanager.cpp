@@ -1,4 +1,5 @@
 #include "estampmanager.h"
+#include "language.h"
 
 #include "ebuttonbase.h"
 #include "ecancelbutton.h"
@@ -54,7 +55,7 @@ void eStampManager::initialize(eStampTool *const stampTool, const Difficulty dif
     const auto f = frame();
     const int p = f->padding();
 
-    const auto title = new eLabel("Modèles de quartier", window());
+    const auto title = new eLabel(uiText("Modèles de quartier", "Stamp Manager"), window());
     title->fitContent();
     f->addWidget(title);
     title->align(Alignment::top | Alignment::hcenter);
@@ -71,7 +72,7 @@ void eStampManager::initialize(eStampTool *const stampTool, const Difficulty dif
     createB->setUnderline(false);
     createB->setFontSizeS();
     createB->setPaddingS();
-    createB->setText("Créer");
+    createB->setText(uiText("Créer", "Create"));
     createB->fitContent();
     f->addWidget(createB);
     createB->align(Alignment::bottom | Alignment::left);
@@ -86,7 +87,7 @@ void eStampManager::initialize(eStampTool *const stampTool, const Difficulty dif
     deleteB->setUnderline(false);
     deleteB->setFontSizeS();
     deleteB->setPaddingS();
-    deleteB->setText("Supprimer");
+    deleteB->setText(uiText("Supprimer", "Delete"));
     deleteB->fitContent();
     f->addWidget(deleteB);
     deleteB->move(createB->x() + createB->width() + p, createB->y());
@@ -292,7 +293,7 @@ void eStampManager::rebuildList()
 
     if (paths.empty())
     {
-        const auto b = new eButtonBase("Aucun modèle", window());
+        const auto b = new eButtonBase(uiText("Aucun modèle", "No stamp templates found"), window());
         b->setFontSizeS();
         b->setLightFontColor();
         b->setTextAlignment(Alignment::left | Alignment::vcenter);
@@ -341,8 +342,8 @@ void eStampManager::deleteSelectedTemplate()
             }
             rebuildList();
         };
-        std::string msg = "Supprimer « " + name + " » ?";
-        q->initialize("Confirmer", msg, acceptA, nullptr);
+        std::string msg = uiText("Supprimer « ", "Delete '") + name + uiText(" » ?", "'?");
+        q->initialize(uiText("Confirmer", "Confirm Delete"), msg, acceptA, nullptr);
         window()->execDialog(q);
         q->align(Alignment::center);
         return;

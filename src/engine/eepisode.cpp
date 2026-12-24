@@ -207,16 +207,19 @@ void eEpisode::serialize(SaveArchive& ar) {
     ar.field("introId", fIntroId);
     ar.field("completeId", fCompleteId);
 
-    if(ar.reading() && fIntroId != 0 && fCompleteId != 0) {
-        const auto intro = Language::zeusMM(fIntroId);
+    if(ar.reading()) reloadTexts();
+}
+
+void eEpisode::reloadTexts() {
+    if(fIntroId != 0) {
+        const auto& intro = Language::zeusMM(fIntroId);
         fTitle = intro.fTitle;
         fIntroduction = intro.fContent;
         if(const auto cep = dynamic_cast<eColonyEpisode*>(this)) {
             cep->fSelection = intro.fSubtitle;
         }
-        const auto complete = Language::zeusMM(fCompleteId);
-        fComplete = complete.fContent;
     }
+    if(fCompleteId != 0) fComplete = Language::zeusMM(fCompleteId).fContent;
 }
 
 void eEpisode::clear() {
